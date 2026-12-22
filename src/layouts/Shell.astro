@@ -1,0 +1,225 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/noto-sans-sc/400.css';
+import '@fontsource/noto-sans-sc/500.css';
+import '@fontsource/noto-sans-sc/700.css';
+import '@fontsource/noto-serif-sc/400.css';
+import '@fontsource/noto-serif-sc/700.css';
+import '../styles/tokens.css';
+import '../styles/shell.css';
+import '../styles/pages.css';
+import { MENU_ROUTES, SITE } from '../data/content';
+
+interface Props {
+  title?: string;
+  pageTag: string;
+  pageId: string;
+  theme?: 'bliss' | 'artifact' | 'frame' | 'dusk' | 'blue' | 'paper' | 'cinema' | 'obsidian';
+  channelIndex: string;
+  channelLabel: string;
+  channelSwatch: string;
+  currentPath: string;
+  backHref?: string;
+  backLabel?: string;
+}
+
+const {
+  title = SITE.fullTitle,
+  pageTag,
+  pageId,
+  theme = 'bliss',
+  channelIndex,
+  channelLabel,
+  channelSwatch,
+  currentPath,
+  backHref = '/',
+  backLabel = 'Back to Home',
+} = Astro.props;
+
+const showBack = pageId !== 'home';
+
+function isCurrentRoute(href: string, current: string) {
+  if (href === '/') return current === '/';
+  return current.startsWith(href);
+}
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content="我是 Bruce jinji 尽己，梦想做一名 Flâneur，欢迎来到我的精神自留地。" />
+    <style>
+      html[data-scanlines-pending] [data-page-content],
+      html[data-page-pending] [data-page-content] {
+        visibility: hidden;
+        opacity: 0;
+      }
+    </style>
+    <script is:inline data-swup-ignore-script>
+      (function () {
+        var root = document.documentElement;
+        root.setAttribute('data-scanlines-pending', '');
+        root.setAttribute('data-page-pending', '');
+        setTimeout(function () {
+          root.removeAttribute('data-scanlines-pending');
+          root.removeAttribute('data-page-pending');
+        }, 3500);
+        try {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('motion-preference') === 'reduce') {
+            root.setAttribute('data-motion-reduced', '');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="scroller" data-scroller tabindex="-1">
+      <div class="pageContent" data-page-content data-page-theme={theme}>
+        <div id="swup">
+          <app-header data-menu-inert>
+            <a class="hudLogo" href="/">
+              <span>{SITE.brand}</span>
+              <span class="cnName">{SITE.cnName}</span>
+            </a>
+
+            {showBack && (
+              <a class="hudBackCapsule" href={backHref} data-back-btn>
+                <span class="rollText">← {backLabel}</span>
+              </a>
+            )}
+
+            <div class="hudPageTitle" data-page-title>{pageTag}</div>
+
+            <div class="hudBottomBar">
+              <button
+                type="button"
+                class="hudMenuBtn"
+                data-menu-button="open"
+                data-state="closed"
+                aria-expanded="false"
+                aria-controls="site-menu"
+              >
+                <span>Menu</span>
+                <span class="barGroup" aria-hidden="true">
+                  <span class="bar"></span>
+                  <span class="bar"></span>
+                </span>
+              </button>
+              <div class="hudChannelBadge" data-channel-badge aria-live="polite">
+                <span class="hudChannelSwatch" data-channel-swatch style={`background-color: ${channelSwatch}`}></span>
+                <span data-channel-index>{channelIndex}</span>
+                <span class="channelLabel" data-channel-label>{channelLabel}</span>
+              </div>
+            </div>
+          </app-header>
+
+          <main data-page={pageId} data-theme={theme} data-menu-inert>
+            <slot />
+          </main>
+
+          <app-menu>
+            <div
+              id="site-menu"
+              class="menuOverlay"
+              role="dialog"
+              aria-modal="true"
+              aria-label="站点目录"
+              data-menu
+              data-state="closed"
+              tabindex="-1"
+              hidden
+            >
+              <div>
+                <div class="menuHeaderMeta">
+                  <span>{SITE.brand} // {SITE.cnName}</span>
+                  <span>INDEX · 站点目录</span>
+                </div>
+                <ul class="menuList">
+                  {MENU_ROUTES.map((item) => (
+                    <li>
+                      <a
+                        class="menuRowLink"
+                        href={item.href}
+                        aria-current={isCurrentRoute(item.href, currentPath) ? 'page' : undefined}
+                      >
+                        <span class="menuSwatch" style={`background-color: ${item.swatch}`}></span>
+                        <span class="menuIndex">{item.index}</span>
+                        <span class="menuLabel">{item.label}</span>
+                        <span class="menuCn">{item.cn}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div class="menuUtilities">
+                  <button type="button" class="menuUtilBtn" data-logout>LOGOUT · 返回显示器入口</button>
+                  <button type="button" class="menuUtilBtn" data-motion-toggle>MOTION: FULL</button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="hudMenuBtn menuCloseBtn"
+                data-menu-button="close"
+                data-state="open"
+              >
+                <span>MENU</span>
+                <span class="barGroup" aria-hidden="true">
+                  <span class="bar"></span>
+                  <span class="bar"></span>
+                </span>
+              </button>
+              <div class="menuFooterNote">BRUCE_TERM · ARCHIVE</div>
+            </div>
+          </app-menu>
+        </div>
+      </div>
+    </div>
+
+    <app-login-gate>
+      <div class="gateBackdrop" data-login-gate tabindex="-1" hidden></div>
+      <div class="gateFallbackMonitor" data-gate-fallback hidden>
+        <div class="gateFallbackScreen"></div>
+      </div>
+      <p class="gateHitHint" data-login-hint hidden>Click Monitor or Press Enter</p>
+      <button type="button" class="gateEnterBtn" data-login-enter hidden>Enter</button>
+      <p class="gateCursorLabel" data-login-cursor-label hidden>Click</p>
+    </app-login-gate>
+
+    <div class="crtFrame" aria-hidden="true">
+      <canvas class="crtCanvas" data-crt-canvas></canvas>
+    </div>
+
+    <script is:inline data-swup-ignore-script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var forceGate = params.get('gate') === '1';
+        var loggedIn = false;
+        try {
+          loggedIn = !forceGate && localStorage.getItem('bruce_login') !== null;
+        } catch (e) {}
+        var gate = document.querySelector('[data-login-gate]');
+        var enter = document.querySelector('[data-login-enter]');
+        var hint = document.querySelector('[data-login-hint]');
+        var scroller = document.querySelector('[data-scroller]');
+        if (!loggedIn) {
+          if (gate) gate.hidden = false;
+          if (enter) enter.hidden = false;
+          if (hint) hint.hidden = false;
+          if (scroller) scroller.inert = true;
+        }
+      })();
+    </script>
+
+    <script>
+      import '../scripts/boot';
+    </script>
+  </body>
+</html>

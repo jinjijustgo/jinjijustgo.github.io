@@ -1,0 +1,138 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { TOOLS } from '../data/content';
+---
+
+<Shell
+  title="Artifact · 个人工具集 · Bruce jinji 尽己"
+  pageTag="ARTIFACT"
+  pageId="tools"
+  theme="artifact"
+  channelIndex="03"
+  channelLabel="ARTIFACT"
+  channelSwatch="#CF1919"
+  currentPath="/tools/"
+  backHref="/#artifact"
+  backLabel="Back to Artifact"
+>
+  <div class="subpageWrap">
+    <header class="subpageHeader framedHeader artifactHeader">
+      <div>
+        <p class="subpageIndex">03 // Personal Toolkit</p>
+        <h1 class="subpageTitle">Artifact</h1>
+        <p class="subpageTitleCn">个人工具集</p>
+      </div>
+      <p class="subpageLead">
+        我给你做的一些工具，帮助你提高生产力，丰富生活，娱乐。
+      </p>
+    </header>
+
+    <section class="artifactCardGrid" aria-label="工具清单">
+      {TOOLS.map((tool) => (
+        <article class="artifactCard">
+          <div class="artifactCardTop">
+            <span class="artifactCode">TL-{tool.code}</span>
+            <span class={`artifactStatusBadge ${tool.status === 'ONLINE' ? 'isOnline' : 'isLocal'}`}>
+              {tool.status}
+            </span>
+          </div>
+          <h2 class="artifactTitle">{tool.title}</h2>
+          <p class="artifactEnTitle">{tool.enTitle}</p>
+          <p class="artifactDesc">{tool.desc}</p>
+          <div class="artifactCardFoot">
+            {tool.actionTab ? (
+              <button type="button" class="artifactBoxBtn" data-launch-tab={tool.actionTab}>
+                试用 · OPEN IN BENCH ↓
+              </button>
+            ) : (
+              <span class="artifactActionStatic">LOCAL SCRIPT · CLI</span>
+            )}
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="artifactBenchBox" data-tools-bench aria-label="在线工具台">
+      <div class="artifactBenchTabStrip" role="tablist" aria-label="切换工具">
+        <button type="button" class="artifactTabBtn" role="tab" data-bench-tab="timecode" aria-selected="true">
+          01 / 时间码换算
+        </button>
+        <button type="button" class="artifactTabBtn" role="tab" data-bench-tab="aspect" aria-selected="false">
+          02 / 电影画幅计算
+        </button>
+        <button type="button" class="artifactTabBtn" role="tab" data-bench-tab="reading" aria-selected="false">
+          03 / 字数与阅读估算
+        </button>
+      </div>
+
+      <div class="artifactBenchBody">
+        <!-- 1. Timecode Converter -->
+        <div data-bench-panel="timecode">
+          <div class="benchFormGrid">
+            <div class="benchField">
+              <label for="tc-input">输入时间码 (HH:MM:SS:FF) 或总帧数</label>
+              <input id="tc-input" class="framedInput" type="text" value="00:01:24:12" data-tc-input />
+            </div>
+            <div class="benchField">
+              <label for="tc-fps">帧率 (FPS)</label>
+              <select id="tc-fps" class="framedSelect" data-tc-fps>
+                <option value="24" selected>24 fps (Cinema)</option>
+                <option value="25">25 fps (PAL)</option>
+                <option value="30">30 fps (NTSC / Web)</option>
+                <option value="60">60 fps (High Speed)</option>
+              </select>
+            </div>
+          </div>
+          <dl class="benchReadoutGrid">
+            <div class="benchMetricCard"><dt>Normalized</dt><dd data-tc-norm>00:01:24:12</dd></div>
+            <div class="benchMetricCard"><dt>Total Frames</dt><dd data-tc-frames>2,028 f</dd></div>
+            <div class="benchMetricCard"><dt>Duration</dt><dd data-tc-secs>84.50 s</dd></div>
+          </dl>
+        </div>
+
+        <!-- 2. Aspect Ratio Calculator -->
+        <div data-bench-panel="aspect" hidden>
+          <div class="benchFormGrid">
+            <div class="benchField">
+              <label for="ar-width">画面宽度 (px)</label>
+              <input id="ar-width" class="framedInput" type="number" min="320" max="16384" value="3840" data-ar-width />
+            </div>
+            <div class="benchField">
+              <label for="ar-ratio">目标画幅比例</label>
+              <select id="ar-ratio" class="framedSelect" data-ar-ratio>
+                <option value="2.39" selected>2.39:1 (Anamorphic Scope)</option>
+                <option value="1.85">1.85:1 (Theatrical Flat)</option>
+                <option value="1.7778">16:9 (HD / 4K Standard)</option>
+                <option value="1.3333">4:3 (Academy)</option>
+                <option value="1.0">1:1 (Square)</option>
+              </select>
+            </div>
+          </div>
+          <dl class="benchReadoutGrid">
+            <div class="benchMetricCard"><dt>Resolution</dt><dd data-ar-res>3840 × 1607</dd></div>
+            <div class="benchMetricCard"><dt>vs 16:9</dt><dd data-ar-crop>上下黑边 25.6%</dd></div>
+            <div class="benchMetricCard"><dt>Megapixels</dt><dd data-ar-mp>6.17 MP</dd></div>
+          </dl>
+        </div>
+
+        <!-- 3. Manuscript Meter -->
+        <div data-bench-panel="reading" hidden>
+          <div class="benchField" style="margin-bottom: 24px;">
+            <label for="rd-text">粘贴草稿或对白</label>
+            <textarea
+              id="rd-text"
+              class="framedTextarea"
+              data-rd-text
+              placeholder="在这里输入一段文字，实时计算字数与阅读时长..."
+            >我是 Bruce jinji 尽己，梦想做一名 Flâneur，欢迎来到我的精神自留地。</textarea>
+          </div>
+          <dl class="benchReadoutGrid">
+            <div class="benchMetricCard"><dt>Count</dt><dd data-rd-chars>26 字/词</dd></div>
+            <div class="benchMetricCard"><dt>Est. Time</dt><dd data-rd-time>≈ 0.5 分钟</dd></div>
+            <div class="benchMetricCard"><dt>Paragraphs</dt><dd data-rd-paras>1 段</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </div>
+</Shell>

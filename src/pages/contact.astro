@@ -1,0 +1,66 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { SITE } from '../data/content';
+---
+
+<Shell
+  title="联系方式 · Bruce jinji 尽己"
+  pageTag="CONTACT"
+  pageId="contact"
+  theme="obsidian"
+  channelIndex="08"
+  channelLabel="CONTACT"
+  channelSwatch="#04050B"
+  currentPath="/contact/"
+  backHref="/#signal"
+  backLabel="Back to Signal"
+>
+  <div class="subpageWrap">
+    <header class="subpageHeader">
+      <div>
+        <p class="subpageIndex">08 // Direct Message</p>
+        <h1 class="subpageTitle">Contact</h1>
+        <p class="subpageTitleCn">联系方式</p>
+      </div>
+      <p class="subpageLead">
+        欢迎通过邮件联系我。
+      </p>
+    </header>
+
+    <div class="contactLayout">
+      <aside aria-label="联系坐标">
+        <dl class="coordList">
+          <div class="coordRow">
+            <dt>Name</dt>
+            <dd>{SITE.fullTitle}</dd>
+          </div>
+          <div class="coordRow">
+            <dt>Email</dt>
+            <dd>
+              {SITE.email ? <a href={`mailto:${SITE.email}`}>{SITE.email}</a> : '邮箱地址暂未配置'}
+            </dd>
+          </div>
+          <div class="coordRow">
+            <dt>Timezone</dt>
+            <dd>{SITE.location}</dd>
+          </div>
+          {SITE.socials.map((s) => (
+            <div class="coordRow">
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+
+      <div>
+        <h2 class="subpageIndex">DIRECT MESSAGE</h2>
+        {SITE.email ? (
+          <a class="signalUnderlineLink" href={`mailto:${SITE.email}`}>给我写信 →</a>
+        ) : (
+          <p>邮箱地址暂未配置。</p>
+        )}
+      </div>
+    </div>
+  </div>
+</Shell>

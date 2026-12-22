@@ -1,0 +1,75 @@
+@property --100vw {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --1rem {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 16px;
+}
+
+:root {
+  --100vw: 100vw;
+  --1rem: 1rem;
+  --window-width: calc(
+    tan(atan2(var(--100vw), 1px)) * min(1, 16 / tan(atan2(var(--1rem), 1px)))
+  );
+  --scrollbar-width: 0px;
+  --scale: clamp(1, var(--window-width) / 1440, 1.25);
+  --px: calc(1px * var(--scale));
+  --rem: calc(1rem * var(--scale));
+
+  /* Monotonic Consciousness Descent Palette:
+     Bliss (Daylight Sky) → Warhol Studio (Warm Paper) → Frame (Blue Hour Twilight)
+     → Writing (Deep Pelagic Indigo) → Cinema (Midnight Darkroom) → Obsidian Abyss */
+  --white: #f2f5fa;
+  --pure-white: #ffffff;
+  --black: #04050b;
+  --black-light: #0b1624;
+  --gray: #9aa7ba;
+  --gray-dark: #253447;
+  --gray-900: #142233;
+  --gray-950: #0a1424;
+
+  --layer-bliss: #2e7be8;
+  --layer-bliss-green: #5ea818;
+  --layer-artifact-bg: #eae3d5;
+  --layer-artifact-red: #cf1919;
+  --layer-artifact-ink: #141414;
+  --layer-frame: #1c3f63;
+  --layer-frame-deep: #11263d;
+  --layer-writing: #112255;
+  --layer-paper: #f5f2ea;
+  --layer-cinema: #090e28;
+  --layer-obsidian: #04050b;
+
+  /* MORIMICHI Menu Palette */
+  --menu-paper: #eaedf4;
+  --menu-blue: #1622d8;
+
+  /* Swiss/Editorial Glass Surface (from film.4wide.jp) */
+  --glass-bg: color-mix(in srgb, #f0f0f0 16%, transparent);
+  --glass-bg-light: color-mix(in srgb, #141414 10%, transparent);
+  --glass-blur: 4px;
+
+  --page-bg: var(--layer-bliss);
+  --corner-offset-y: 16px;
+  --corner-offset-x: clamp(16px, 1.5vw, 24px);
+  --header-height: 26px;
+  --space-x-base: clamp(16px, 1.6vw, 28px);
+
+  /* Editorial Typography System (replaces sci-fi Michroma) */
+  --font-display: "Instrument Serif", "Noto Serif SC", Georgia, serif;
+  --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: clamp(22px, 2vw, 30px);
+
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+}

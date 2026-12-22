@@ -1,0 +1,60 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { ESSAYS } from '../../data/content';
+
+export function getStaticPaths() {
+  return ESSAYS.map((essay) => ({
+    params: { slug: essay.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const idx = ESSAYS.findIndex((e) => e.slug === slug);
+if (idx === -1) {
+  return Astro.redirect('/writing/');
+}
+const essay = ESSAYS[idx];
+const nextEssay = ESSAYS[(idx + 1) % ESSAYS.length];
+---
+
+<Shell
+  title={`${essay.title} · Bruce jinji 尽己`}
+  pageTag="ESSAY"
+  pageId="essay"
+  theme="paper"
+  channelIndex="05"
+  channelLabel="WRITING"
+  channelSwatch="#112255"
+  currentPath={`/writing/${essay.slug}/`}
+  backHref="/writing/"
+  backLabel="Back to Writing"
+>
+  <article class="articlePageWrap noCopy" data-no-copy>
+    <header>
+      <div class="articleMetaTop">
+        <span>NO.{essay.no}</span>
+        <span>{essay.category}</span>
+        <span>{essay.date}</span>
+        <span>{essay.readTime}</span>
+      </div>
+      <h1 class="articleHeading">{essay.title}</h1>
+      <p class="articleEnSub">{essay.enTitle}</p>
+    </header>
+
+    <figure class="articleFigure">
+      <img src={essay.cover} alt={essay.title} draggable="false" />
+      <figcaption>{essay.coverCaption}</figcaption>
+    </figure>
+
+    <div class="articleBody">
+      {essay.paragraphs.map((p) => (
+        <p>{p}</p>
+      ))}
+    </div>
+
+    <nav class="articleFootNav" aria-label="文章导航">
+      <a class="underlineLink" href="/writing/">← 返回写作索引</a>
+      <a class="underlineLink" href={`/writing/${nextEssay.slug}/`}>下一篇：{nextEssay.enTitle} →</a>
+    </nav>
+  </article>
+</Shell>

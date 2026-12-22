@@ -1,0 +1,60 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { ESSAYS } from '../../data/content';
+---
+
+<Shell
+  title="写作 · Bruce jinji 尽己"
+  pageTag="WRITING"
+  pageId="writing"
+  theme="blue"
+  channelIndex="05"
+  channelLabel="WRITING"
+  channelSwatch="#112255"
+  currentPath="/writing/"
+  backHref="/#writing"
+  backLabel="Back to Writing"
+>
+  <div class="writingBgWrap" aria-hidden="true">
+    <canvas data-writing-ascii-canvas></canvas>
+  </div>
+
+  <div class="subpageWrap">
+    <header class="subpageHeader framedHeader indigoHeader">
+      <div>
+        <p class="subpageIndex">05 // Essays &amp; Visual Notes</p>
+        <h1 class="subpageTitle">Writing</h1>
+        <p class="subpageTitleCn">写作 · 文章与图片</p>
+      </div>
+      <p class="subpageLead">
+        关于光影、阅读与日常思考的文章和配图。点击进入安静的纸感阅读模式。
+      </p>
+    </header>
+
+    <div class="framedFilterBar indigoFilters" role="group" aria-label="文章分类筛选">
+      <button type="button" class="framedFilterBtn" data-essay-filter="ALL" aria-pressed="true">全部 ALL</button>
+      <button type="button" class="framedFilterBtn" data-essay-filter="随笔" aria-pressed="false">随笔</button>
+      <button type="button" class="framedFilterBtn" data-essay-filter="图文笔记" aria-pressed="false">图文笔记</button>
+    </div>
+
+    <ul class="writingIndexBox">
+      {ESSAYS.map((essay) => (
+        <li data-essay-row data-category={essay.category} data-cover={essay.cover}>
+          <a class="essayRowLink" href={`/writing/${essay.slug}/`}>
+            <span class="essayNo">{essay.no}</span>
+            <span class="essayDate">{essay.date}</span>
+            <div class="essayMain">
+              <h2 class="essayTitle">{essay.title}</h2>
+              <p class="essayExcerpt">{essay.excerpt}</p>
+            </div>
+            <span class="essayMeta">{essay.category} · {essay.readTime}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="essayHoverPreview" data-essay-preview hidden aria-hidden="true">
+    <img src={ESSAYS[0].cover} alt="" />
+  </div>
+</Shell>

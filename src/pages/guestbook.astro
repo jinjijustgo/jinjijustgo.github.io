@@ -1,0 +1,38 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { SITE } from '../data/content';
+---
+
+<Shell
+  title="留言板 · Bruce jinji 尽己"
+  pageTag="GUESTBOOK"
+  pageId="guestbook"
+  theme="obsidian"
+  channelIndex="07"
+  channelLabel="GUESTBOOK"
+  channelSwatch="#050712"
+  currentPath="/guestbook/"
+  backHref="/#signal"
+  backLabel="Back to Signal"
+>
+  <div class="subpageWrap">
+    <header class="subpageHeader">
+      <div>
+        <p class="subpageIndex">07 // Open Board</p>
+        <h1 class="subpageTitle">Guestbook</h1>
+        <p class="subpageTitleCn">留言板</p>
+      </div>
+      <p class="subpageLead">
+        留言功能由邮件联系代替。
+      </p>
+    </header>
+
+    <section aria-label="通过邮件留言">
+      {SITE.email ? (
+        <a class="signalUnderlineLink" href={`mailto:${SITE.email}`}>给我留一封信 →</a>
+      ) : (
+        <p>邮箱地址暂未配置。</p>
+      )}
+    </section>
+  </div>
+</Shell>

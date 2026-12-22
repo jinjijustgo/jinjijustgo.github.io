@@ -1,0 +1,108 @@
+---
+import Shell from '../layouts/Shell.astro';
+---
+
+<Shell
+  title="Bruce jinji 尽己"
+  pageTag="HOME"
+  pageId="home"
+  theme="bliss"
+  channelIndex="01"
+  channelLabel="HOME"
+  channelSwatch="#2E7BE8"
+  currentPath="/"
+>
+  <div class="homeRoot">
+    <div class="homeCanvasWrap" aria-hidden="true">
+      <canvas data-home-canvas></canvas>
+    </div>
+
+    <div class="descentScrollHint" aria-hidden="true">Scroll ↓</div>
+
+    <!-- 01. Home / Intro — Frameless copy over Bliss daylight sky -->
+    <section id="intro" class="descentSection" data-home-intro aria-label="个人介绍">
+      <div class="descentSticky blissSticky">
+        <div class="blissIntroFrameless" data-copy-intro>
+          <p class="heroLead">
+            我是 <a href="/about/" class="heroNameLink">Bruce jinji 尽己</a>，梦想做一名 <em>Flâneur</em>，欢迎来到我的精神自留地。
+          </p>
+        </div>
+
+        <div class="blissCounterRow" data-counter-fade>
+          <div class="counterBlock">
+            <p>欢迎来到 Bruce jinji 尽己的精神自留地。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Artifact — Andy Warhol Hammer & Sickle (1976) Silkscreen (Framed Card) -->
+    <section id="artifact" class="descentSection" data-home-artifact aria-label="Artifact 个人工具集">
+      <div class="descentSticky">
+        <div class="stageFrameCard cardArtifact" data-copy-artifact>
+          <p class="stageFrameIndex">02 // ARTIFACT</p>
+          <h2 class="stageFrameTitle">Artifact</h2>
+          <p class="stageFrameSub">个人工具集</p>
+          <p class="stageFrameDesc">我给你做的一些工具，帮助你提高生产力，丰富生活，娱乐。</p>
+          <a class="stageFrameLink" href="/tools/">打开 Artifact →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Frame — 相片 (Blue Hour Twilight, Framed Card) -->
+    <section id="frame" class="descentSection" data-home-frame aria-label="Frame 相片">
+      <div class="descentSticky">
+        <div class="stageFrameCard cardFrame" data-copy-frame>
+          <p class="stageFrameIndex">03 // FRAME</p>
+          <h2 class="stageFrameTitle">Frame</h2>
+          <p class="stageFrameSub">相片</p>
+          <p class="stageFrameDesc">蓝调时刻的相片档案、光线切片，与可拖拽的无限相片墙。</p>
+          <a class="stageFrameLink" href="/gallery/">进入相片画廊 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Writing — 写作 (Deep Pelagic Indigo Liquid Wave, Framed Card) -->
+    <section id="writing" class="descentSection" data-home-writing aria-label="Writing 写作">
+      <div class="descentSticky">
+        <div class="stageFrameCard cardWriting" data-copy-writing>
+          <p class="stageFrameIndex">04 // WRITING</p>
+          <h2 class="stageFrameTitle">Writing</h2>
+          <p class="stageFrameSub">写作 · 文章与图片</p>
+          <p class="stageFrameDesc">关于光影、阅读与日常思考的文字和配图。点开单篇进入安静纸感阅读。</p>
+          <a class="stageFrameLink" href="/writing/">翻开写作索引 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. Cinema — 电影制作 (Midnight Darkroom Iris, Framed Card) -->
+    <section id="cinema" class="descentSection" data-home-cinema aria-label="Cinema 电影制作">
+      <div class="descentSticky">
+        <div class="stageFrameCard cardCinema" data-copy-cinema>
+          <p class="stageFrameIndex">05 // CINEMA</p>
+          <h2 class="stageFrameTitle">Cinema</h2>
+          <p class="stageFrameSub">电影制作</p>
+          <p class="stageFrameDesc">短片拍摄的剧照、花絮、分镜、制作进度条与导演日志。</p>
+          <a class="stageFrameLink" href="/cinema/">打开片场日志 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. Guestbook & Contact — Abyssal Trench Obsidian Envelopes (Frameless) -->
+    <section id="signal" class="descentSection" data-home-signal aria-label="留言板与联系方式">
+      <div class="descentSticky">
+        <div class="framelessSignal" data-copy-signal>
+          <h2 class="signalHeading">Guestbook &amp; Contact</h2>
+          <p class="signalSub">留言板 · 联系方式</p>
+          <p class="signalDesc">留下一句话，或者直接给我发一封信。</p>
+          <div class="signalLinkRow">
+            <a class="signalUnderlineLink" href="/guestbook/">前往留言板 →</a>
+            <a class="signalUnderlineLink" href="/contact/">联系方式 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="descentLoopZone" data-home-loop aria-hidden="true"></div>
+  </div>
+</Shell>

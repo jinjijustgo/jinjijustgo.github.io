@@ -1,0 +1,714 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  height: 100svh;
+  overflow: clip;
+  background: var(--black);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.72;
+  letter-spacing: 0.015em;
+  color: var(--white);
+  background-color: var(--black);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: anywhere;
+}
+
+::selection {
+  background: var(--white);
+  color: var(--black);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+img,
+picture,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+ul,
+ol,
+dl,
+dd,
+p,
+figure,
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Strict copy-protection utility (articles) */
+.noCopy {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.copyToast {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  background: rgba(20, 20, 20, 0.92);
+  color: var(--white);
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+/* Boot guard */
+html[data-scanlines-pending] [data-page-content],
+html[data-page-pending] [data-page-content] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+html[data-scanlines-pending] .crtFrame,
+html[data-page-pending] .crtFrame {
+  background: var(--black);
+}
+
+body[data-scroll-lock="locked"] [data-scroller] {
+  overflow-y: hidden;
+}
+
+body[data-scroll-lock="transition"],
+body[data-scroll-lock="transition"] * {
+  cursor: wait !important;
+}
+
+/* Core Scroll Shell */
+.scroller {
+  height: 100svh;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  background-color: var(--black);
+}
+
+.pageContent {
+  min-height: 100%;
+  background-color: var(--page-bg, var(--layer-bliss));
+  position: relative;
+}
+
+#swup {
+  min-height: 100svh;
+  position: relative;
+}
+
+/* Four-Corner Swiss HUD + Top-Center Universal Back Capsule */
+.hudLogo {
+  position: fixed;
+  top: var(--corner-offset-y);
+  left: var(--corner-offset-x);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--header-height);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--pure-white);
+  mix-blend-mode: difference;
+  text-transform: uppercase;
+}
+
+.hudLogo .cnName {
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.hudPageTitle {
+  position: fixed;
+  top: var(--corner-offset-y);
+  right: calc(var(--scrollbar-width, 0px) + var(--corner-offset-x));
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  height: var(--header-height);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--pure-white);
+  mix-blend-mode: difference;
+}
+
+/* Universal Top-Center Glass Back Button (film.4wide.jp aesthetic) */
+.hudBackCapsule {
+  position: fixed;
+  top: var(--corner-offset-y);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  height: var(--header-height);
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  color: var(--white);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+}
+
+.hudBackCapsule .rollText {
+  display: inline-block;
+  line-height: 1.3;
+  text-shadow: 0 2.6em 0 currentColor;
+  transition: transform 0.45s var(--ease-ui);
+}
+
+.hudBackCapsule:hover .rollText {
+  transform: translateY(-2.6em);
+}
+
+.pageContent[data-page-theme="artifact"] .hudBackCapsule,
+.pageContent[data-page-theme="paper"] .hudBackCapsule {
+  background: var(--glass-bg-light);
+  color: var(--layer-artifact-ink);
+}
+
+.hudBottomBar {
+  position: fixed;
+  left: 0;
+  right: var(--scrollbar-width, 0px);
+  bottom: var(--corner-offset-y);
+  z-index: 6;
+  padding-inline: var(--corner-offset-x);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  pointer-events: none;
+}
+
+.hudMenuBtn,
+.hudChannelBadge {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  height: 26px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--white);
+  background: rgba(12, 12, 18, 0.46);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hudMenuBtn:hover {
+  background: var(--white);
+  color: var(--black);
+}
+
+.hudMenuBtn .barGroup {
+  position: relative;
+  width: 16px;
+  height: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.hudMenuBtn .bar {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.25s var(--ease-ui), translate 0.25s var(--ease-ui);
+}
+
+.hudMenuBtn[data-state="closed"] .bar:first-child {
+  translate: 0 -2.5px;
+}
+
+.hudMenuBtn[data-state="closed"] .bar:last-child {
+  translate: 0 2.5px;
+}
+
+.hudMenuBtn[data-state="open"] .bar:first-child {
+  transform: rotate(25deg);
+}
+
+.hudMenuBtn[data-state="open"] .bar:last-child {
+  transform: rotate(-25deg);
+}
+
+.hudChannelBadge {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.hudChannelSwatch {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.pageContent[data-page-theme="artifact"] .hudMenuBtn,
+.pageContent[data-page-theme="artifact"] .hudChannelBadge,
+.pageContent[data-page-theme="paper"] .hudMenuBtn,
+.pageContent[data-page-theme="paper"] .hudChannelBadge {
+  background: var(--glass-bg-light);
+  color: var(--layer-artifact-ink);
+}
+
+.pageContent[data-page-theme="artifact"] .hudMenuBtn:hover,
+.pageContent[data-page-theme="paper"] .hudMenuBtn:hover {
+  background: var(--layer-artifact-ink);
+  color: var(--pure-white);
+}
+
+/* Restored Original MORIMICHI Silver-Paper & Cobalt CRT Index Menu */
+.menuOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background-color: var(--menu-paper, #eaedf4);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(22, 34, 216, 0.045) 0px,
+    rgba(22, 34, 216, 0.045) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  color: var(--menu-blue, #1622d8);
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 68px var(--space-x-base) 82px;
+}
+
+.menuHeaderMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid rgba(22, 34, 216, 0.28);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--menu-blue, #1622d8);
+}
+
+.menuList {
+  display: grid;
+  max-width: 960px;
+  width: 100%;
+}
+
+.menuRowLink {
+  display: grid;
+  grid-template-columns: 14px 38px minmax(140px, 210px) 1fr;
+  align-items: center;
+  column-gap: 16px;
+  padding: 15px 12px;
+  border-bottom: 1px solid rgba(22, 34, 216, 0.18);
+  color: var(--menu-blue, #1622d8);
+  transition: background-color 0.2s var(--ease-ui), color 0.2s var(--ease-ui);
+}
+
+.menuSwatch {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  border: 1px solid rgba(22, 34, 216, 0.45);
+}
+
+.menuRowLink .menuIndex {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+.menuRowLink .menuLabel {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.menuRowLink .menuCn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  opacity: 0.88;
+}
+
+.menuRowLink:hover {
+  background: rgba(22, 34, 216, 0.08);
+}
+
+.menuRowLink[aria-current="page"] {
+  background: var(--menu-blue, #1622d8);
+  color: var(--pure-white);
+  border-bottom-color: var(--menu-blue, #1622d8);
+}
+
+.menuRowLink[aria-current="page"] .menuSwatch {
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.menuRowLink[aria-current="page"] .menuIndex,
+.menuRowLink[aria-current="page"] .menuCn {
+  opacity: 0.96;
+}
+
+.menuUtilities {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  max-width: 960px;
+}
+
+.menuUtilBtn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--menu-blue, #1622d8);
+  border: 1px solid var(--menu-blue, #1622d8);
+  padding: 7px 14px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.menuUtilBtn:hover {
+  background: var(--menu-blue, #1622d8);
+  color: var(--pure-white);
+}
+
+.pageContent .menuCloseBtn,
+.menuCloseBtn {
+  position: fixed;
+  bottom: var(--corner-offset-y);
+  left: var(--corner-offset-x);
+  z-index: 10;
+  background: var(--menu-blue, #1622d8) !important;
+  color: var(--pure-white) !important;
+}
+
+.menuFooterNote {
+  position: fixed;
+  bottom: var(--corner-offset-y);
+  right: calc(var(--scrollbar-width, 0px) + var(--corner-offset-x));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--menu-blue, #1622d8);
+  opacity: 0.75;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 3D CRT Login Gate DOM Overlay */
+app-login-gate {
+  display: contents;
+}
+
+.gateBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  background: radial-gradient(circle at 50% 48%, #0c1733 0%, #05070d 55%, #000000 100%);
+}
+
+.gateBackdrop[data-has-webgl="true"] {
+  background: #000000;
+}
+
+.gateHitHint {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 76px;
+  z-index: 9;
+  margin-inline: auto;
+  width: fit-content;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.62);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.gateFallbackMonitor {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.gateFallbackScreen {
+  width: min(74vw, 460px);
+  aspect-ratio: 16 / 10;
+  background: url('/images/bliss.jpg') center / cover no-repeat;
+  border: 14px solid #16181f;
+}
+
+.gateEnterBtn {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 28px;
+  z-index: 9;
+  margin-inline: auto;
+  width: fit-content;
+  padding: 6px 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--white);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  text-transform: uppercase;
+}
+
+.gateEnterBtn:hover {
+  background: var(--white);
+  color: var(--black);
+}
+
+.gateCursorLabel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  margin-inline-start: 16px;
+  transform: translateY(-50%);
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--white);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+/* Global Persistent CRT WebGL Frame */
+.crtFrame {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.crtCanvas {
+  width: 100%;
+  height: 100dvh;
+  display: block;
+}
+
+/* Minimal shared lightbox (used on Cinema) */
+.crtModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: rgba(5, 5, 10, 0.96);
+  color: var(--white);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 60px var(--space-x-base) 64px;
+  overflow-y: auto;
+}
+
+.crtModalHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.crtModalBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 0.65fr);
+  gap: 32px;
+  align-items: center;
+  padding-block: 24px;
+}
+
+.crtModalImgWrap {
+  background: #000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.crtModalImgWrap img {
+  width: 100%;
+  max-height: 66svh;
+  object-fit: contain;
+}
+
+.crtModalMeta h3 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.crtModalMeta .metaLine {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--gray);
+  margin-bottom: 16px;
+}
+
+.crtModalFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.glassActionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  color: var(--white);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.glassActionBtn:hover {
+  background: var(--white);
+  color: var(--black);
+}
+
+.underlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+  transition: opacity 0.2s ease;
+}
+
+.underlineLink:hover {
+  opacity: 0.68;
+}
+
+@media (max-width: 760px) {
+  .menuRowLink {
+    grid-template-columns: 12px 28px 1fr;
+    row-gap: 2px;
+  }
+
+  .menuRowLink .menuCn {
+    grid-column: 3;
+    font-size: 12px;
+  }
+
+  .hudChannelBadge .channelLabel {
+    display: none;
+  }
+
+  .hudBackCapsule {
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .crtModalBody {
+    grid-template-columns: 1fr;
+  }
+}

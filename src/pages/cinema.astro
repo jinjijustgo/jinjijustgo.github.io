@@ -1,0 +1,149 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { CINEMA_FRAMES, CINEMA_LOGS, CINEMA_PROJECT, CINEMA_STAGES } from '../data/content';
+---
+
+<Shell
+  title="电影制作 · Bruce jinji 尽己"
+  pageTag="CINEMA"
+  pageId="cinema"
+  theme="cinema"
+  channelIndex="06"
+  channelLabel="CINEMA"
+  channelSwatch="#090E28"
+  currentPath="/cinema/"
+  backHref="/#cinema"
+  backLabel="Back to Cinema"
+>
+  <div class="subpageWrap">
+    <header class="subpageHeader framedHeader cinemaHeader">
+      <div>
+        <p class="subpageIndex">06 // {CINEMA_PROJECT.code}</p>
+        <h1 class="subpageTitle">Cinema</h1>
+        <p class="subpageTitleCn">{CINEMA_PROJECT.title}</p>
+      </div>
+      <p class="subpageLead">{CINEMA_PROJECT.logline}</p>
+    </header>
+
+    <section class="cinemaMonitorBox" aria-label="项目进度总览">
+      <div class="cinemaOverview">
+        <div>
+          <p class="subpageIndex" style="margin-bottom: 6px;">Production Monitor</p>
+          <p class="cinemaLogline">{CINEMA_PROJECT.enTitle}</p>
+          <p class="cinemaSpecs">{CINEMA_PROJECT.specs} · UPDATED {CINEMA_PROJECT.updatedAt}</p>
+        </div>
+        <div class="cinemaProgressBig">
+          <div class="cinemaBigPct">{CINEMA_PROJECT.overallProgress}%</div>
+          <p class="cinemaSpecs">Overall Production Progress</p>
+        </div>
+      </div>
+
+      <div class="cinemaStageList" aria-label="制作阶段进度">
+        {CINEMA_STAGES.map((stage) => (
+          <div class="cinemaStageRow">
+            <div>
+              <p class="cinemaStageName">{stage.label}</p>
+              <p class="cinemaStageNote">{stage.note}</p>
+            </div>
+            <div class="cinemaBarTrack" role="progressbar" aria-valuenow={stage.percent} aria-valuemin={0} aria-valuemax={100}>
+              <div class={`cinemaBarFill ${stage.state === 'DONE' ? 'isDone' : ''}`} style={`width: ${stage.percent}%`}></div>
+            </div>
+            <span class="cinemaStagePct">{stage.percent}%</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-label="剧照与花絮素材" style="margin-top: 48px;">
+      <div class="cinemaStripHead">
+        <p class="subpageIndex" style="margin-bottom: 0;">35mm Contact Strip · 素材 / 剧照 / 花絮</p>
+        <div class="framedFilterBar cinemaFilters" role="group" aria-label="素材分类筛选" style="margin-bottom: 0;">
+          <button type="button" class="framedFilterBtn" data-cinema-filter="ALL" aria-pressed="true">全部 ALL</button>
+          <button type="button" class="framedFilterBtn" data-cinema-filter="STILLS" aria-pressed="false">剧照</button>
+          <button type="button" class="framedFilterBtn" data-cinema-filter="BTS" aria-pressed="false">花絮</button>
+          <button type="button" class="framedFilterBtn" data-cinema-filter="STORYBOARD" aria-pressed="false">分镜</button>
+          <button type="button" class="framedFilterBtn" data-cinema-filter="LIGHTING" aria-pressed="false">灯光测试</button>
+        </div>
+      </div>
+
+      <div class="filmstripGrid">
+        {CINEMA_FRAMES.map((frame) => (
+          <button
+            type="button"
+            class="filmFrameBtn"
+            data-cinema-frame
+            data-category={frame.category}
+            data-category-label={frame.categoryLabel}
+            data-code={frame.code}
+            data-title={frame.title}
+            data-date={frame.date}
+            data-camera={frame.camera}
+            data-image={frame.image}
+            data-note={frame.note}
+          >
+            <div class="filmSprocketStrip" aria-hidden="true"></div>
+            <img src={frame.image} alt={frame.title} loading="lazy" />
+            <div class="filmSprocketStrip" aria-hidden="true"></div>
+            <div class="filmFrameMeta">
+              <span>{frame.code}</span>
+              <span>{frame.categoryLabel}</span>
+            </div>
+            <span class="filmFrameTitle">{frame.title}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section aria-label="片场日志">
+      <p class="subpageIndex" style="margin-bottom: 14px;">Production Diary</p>
+      <div class="cinemaDiaryBox">
+        {CINEMA_LOGS.map((log, i) => (
+          <article class="cinemaDiaryRow" data-log-card>
+            <button
+              type="button"
+              class="cinemaDiaryToggle"
+              data-log-toggle
+              aria-expanded={i === 0 ? 'true' : 'false'}
+            >
+              <span class="cinemaDiaryDay">{log.day}</span>
+              <span class="cinemaDiaryDate">{log.date}</span>
+              <span class="cinemaDiaryTitle">{log.title}</span>
+              <span class="cinemaDiaryIcon" data-log-icon>{i === 0 ? '[−]' : '[+]'}</span>
+            </button>
+            <div class="cinemaDiaryBody" data-log-body hidden={i !== 0}>
+              <div>
+                <p style="opacity: 0.72; margin-bottom: 10px;">{log.phase} · {log.location} — {log.summary}</p>
+                {log.body.map((para) => (
+                  <p>{para}</p>
+                ))}
+              </div>
+              <img src={log.image} alt={log.title} loading="lazy" />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <!-- Minimal Darkroom Lightbox for Cinema Stills -->
+  <div class="crtModal" data-cinema-modal role="dialog" aria-modal="true" aria-label="片场素材预览" hidden>
+    <div class="crtModalHead">
+      <span data-modal-code></span>
+      <button type="button" class="glassActionBtn" data-modal-close>Close ×</button>
+    </div>
+    <div class="crtModalBody">
+      <div class="crtModalImgWrap">
+        <img src={CINEMA_FRAMES[0].image} alt="" data-modal-img />
+      </div>
+      <div class="crtModalMeta">
+        <h3 data-modal-title></h3>
+        <p class="metaLine" data-modal-meta></p>
+        <p data-modal-note></p>
+      </div>
+    </div>
+    <div class="crtModalFoot">
+      <button type="button" class="glassActionBtn" data-modal-prev>← Prev</button>
+      <button type="button" class="glassActionBtn" data-modal-next>Next →</button>
+    </div>
+  </div>
+</Shell>

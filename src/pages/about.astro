@@ -1,0 +1,63 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { ABOUT_PROFILE } from '../data/content';
+---
+
+<Shell
+  title="关于 · Bruce jinji 尽己"
+  pageTag="ABOUT"
+  pageId="about"
+  theme="bliss"
+  channelIndex="02"
+  channelLabel="ABOUT"
+  channelSwatch="#5EA818"
+  currentPath="/about/"
+  backHref="/#intro"
+  backLabel="Back to Intro"
+>
+  <div class="aboutEditorial">
+    <div class="aboutLeftCol">
+      <div>
+        <p class="aboutSectionLabel">02 // Profile</p>
+        <h1 class="aboutBioTitle">{ABOUT_PROFILE.headline}</h1>
+        <p class="aboutTagline">{ABOUT_PROFILE.tagline}</p>
+      </div>
+
+      <div class="aboutBioBody">
+        {ABOUT_PROFILE.bio.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+
+      <div>
+        <p class="aboutSectionLabel">Now</p>
+        <dl class="aboutNowList">
+          {ABOUT_PROFILE.now.map((item) => (
+            <div class="aboutNowRow">
+              <dt>{item.key}</dt>
+              <dd>{item.val}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+
+    <div class="aboutMonument">
+      <div>
+        <div class="monumentWord" aria-hidden="true">Flâneur</div>
+        <div class="monumentCn" aria-hidden="true">尽己</div>
+      </div>
+
+      <nav class="aboutIndexLinks" aria-label="站内索引">
+        {ABOUT_PROFILE.focus.map((item) => (
+          <a class="aboutIndexLink" href={item.href}>
+            <span class="code">{item.code}</span>
+            <span class="title">{item.title}</span>
+            <span>→</span>
+            <span class="desc">{item.desc}</span>
+          </a>
+        ))}
+      </nav>
+    </div>
+  </div>
+</Shell>
