@@ -49,6 +49,11 @@ create policy "Public can read guestbook"
   to anon, authenticated
   using (true);
 
+grant usage on schema public to anon, authenticated;
+grant select on public.site_stats to anon, authenticated;
+grant select, insert on public.guestbook to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
 drop policy if exists "Public can insert guestbook" on public.guestbook;
 create policy "Public can insert guestbook"
   on public.guestbook for insert

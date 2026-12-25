@@ -5,23 +5,33 @@ export interface PublicGuestbookEntry {
   createdAt: string;
 }
 
-const SUPABASE_URL = (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
-const SUPABASE_ANON_KEY = (import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim();
+const DEFAULT_SUPABASE_URL = 'https://mriuvrgoqmdaljgxjkpw.supabase.co';
+const DEFAULT_SUPABASE_KEY = 'sb_publishable_gKZMsZ0TQ7zbrFBTiP7WYg_p2Acp5XO';
+
+const SUPABASE_URL = (import.meta.env.PUBLIC_SUPABASE_URL || DEFAULT_SUPABASE_URL)
+  .trim()
+  .replace(/\/rest\/v1\/?$/i, '')
+  .replace(/\/+$/, '');
+const SUPABASE_KEY = (import.meta.env.PUBLIC_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
 
 const LOCAL_COUNTER_KEY = 'bruce_local_visits_v1';
 const LOCAL_GUESTBOOK_KEY = 'bruce_local_guestbook_v1';
 
 export function isSupabaseConfigured(): boolean {
-  return SUPABASE_URL.length > 0 && SUPABASE_ANON_KEY.length > 0;
+  return SUPABASE_URL.length > 0 && SUPABASE_KEY.length > 0;
 }
 
 function headers(extra: Record<string, string> = {}): Record<string, string> {
-  return {
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+  const h: Record<string, string> = {
+    apikey: SUPABASE_KEY,
     'Content-Type': 'application/json',
     ...extra,
   };
+  // Only legacy JWT anon keys use Authorization: Bearer; sb_publishable_ keys authenticate via apikey
+  if (SUPABASE_KEY.startsWith('eyJ')) {
+    h.Authorization = `Bearer ${SUPABASE_KEY}`;
+  }
+  return h;
 }
 
 // Kiriban (special milestone numbers) matching MORIMICHI's logic
@@ -143,28 +153,27 @@ export async function postGuestbookEntry(name: string, message: string): Promise
       headers: headers({ Prefer: 'return=representation' }),
       body: JSON.stringify({ name: cleanName, message: cleanMsg }),
     });
-    if (!res.ok) {
-      throw new Error('留言提交失败，请稍后重试。');
+    if (res.ok) {
+      const rows = (await res.json()) as Array<{
+        id: number;
+        name: string;
+        message: string;
+        created_at: string;
+      }>;
+      const row = rows[0];
+      return {
+        entry: {
+          id: row.id,
+          name: row.name,
+          message: row.message,
+          createdAt: row.created_at,
+        },
+        remote: true,
+      };
     }
-    const rows = (await res.json()) as Array<{
-      id: number;
-      name: string;
-      message: string;
-      created_at: string;
-    }>;
-    const row = rows[0];
-    return {
-      entry: {
-        id: row.id,
-        name: row.name,
-        message: row.message,
-        createdAt: row.created_at,
-      },
-      remote: true,
-    };
   }
 
-  // Local fallback until Supabase env vars are added in GitHub Secrets
+  // Fallback until GRANT SQL is executed
   const { entries } = await fetchGuestbookEntries();
   const maxId = entries.reduce((m, e) => Math.max(m, e.id), 0);
   const entry: PublicGuestbookEntry = {
