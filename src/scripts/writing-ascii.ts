@@ -177,7 +177,7 @@ export function mountWritingPage(): () => void {
   // Flowing 3D Chrome Liquid Wave with 7px ASCII-hole erosion behind essay index
   const canvas = document.querySelector<HTMLCanvasElement>('[data-writing-ascii-canvas]');
   if (canvas) {
-    const layer = new WebGLLayer(canvas, false).init();
+    const layer = new WebGLLayer(canvas, false, { maxDpr: 1.0, maxPixels: 1_100_000 }).init();
     const chrome = createChromeWaveMaterial(1.65, true);
     const scene = new THREE.Scene();
     addStudioLights(scene);
@@ -235,6 +235,7 @@ export function mountWritingPage(): () => void {
 
     let simTime = 0;
     let lastElapsed = 0;
+    let lastAspect = 0;
 
     layer.add({
       element: canvas,
@@ -242,13 +243,20 @@ export function mountWritingPage(): () => void {
       get animated() {
         return !motionPreference.isReduced();
       },
-        update(rect, elapsed) {
+      setup(renderer) {
+        renderer.compile(scene, camera);
+      },
+      update(rect, elapsed) {
         if (!motionPreference.isReduced()) {
           simTime += elapsed - lastElapsed;
         }
         lastElapsed = elapsed;
-        camera.aspect = Math.max(0.1, rect.width / Math.max(1, rect.height));
-        camera.updateProjectionMatrix();
+        const aspect = Math.max(0.1, rect.width / Math.max(1, rect.height));
+        if (Math.abs(aspect - lastAspect) > 1e-4) {
+          lastAspect = aspect;
+          camera.aspect = aspect;
+          camera.updateProjectionMatrix();
+        }
         chrome.setTime(simTime);
       },
       render(renderer, rect) {

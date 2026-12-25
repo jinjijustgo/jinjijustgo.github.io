@@ -208,9 +208,8 @@ body[data-scroll-lock="transition"] * {
   padding: 0 12px;
   display: inline-flex;
   align-items: center;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+  background: rgba(18, 20, 28, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--white);
   font-family: var(--font-sans);
   font-size: 12px;
@@ -232,7 +231,8 @@ body[data-scroll-lock="transition"] * {
 
 .pageContent[data-page-theme="artifact"] .hudBackCapsule,
 .pageContent[data-page-theme="paper"] .hudBackCapsule {
-  background: var(--glass-bg-light);
+  background: rgba(20, 20, 20, 0.14);
+  border-color: rgba(20, 20, 20, 0.18);
   color: var(--layer-artifact-ink);
 }
 
@@ -262,9 +262,8 @@ body[data-scroll-lock="transition"] * {
   line-height: 1;
   letter-spacing: 0.06em;
   color: var(--white);
-  background: rgba(12, 12, 18, 0.46);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+  background: rgba(12, 12, 18, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   text-transform: uppercase;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -322,7 +321,8 @@ body[data-scroll-lock="transition"] * {
 .pageContent[data-page-theme="artifact"] .hudChannelBadge,
 .pageContent[data-page-theme="paper"] .hudMenuBtn,
 .pageContent[data-page-theme="paper"] .hudChannelBadge {
-  background: var(--glass-bg-light);
+  background: rgba(20, 20, 20, 0.14);
+  border-color: rgba(20, 20, 20, 0.18);
   color: var(--layer-artifact-ink);
 }
 
@@ -524,7 +524,7 @@ app-login-gate {
 .gateFallbackScreen {
   width: min(74vw, 460px);
   aspect-ratio: 16 / 10;
-  background: url('/images/bliss.jpg') center / cover no-repeat;
+  background: url('/images/bliss.webp') center / cover no-repeat;
   border: 14px solid #16181f;
 }
 
@@ -540,9 +540,8 @@ app-login-gate {
   font-size: 11px;
   letter-spacing: 0.14em;
   color: var(--white);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgba(20, 24, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   text-transform: uppercase;
 }
 
@@ -563,9 +562,8 @@ app-login-gate {
   font-size: 11px;
   line-height: 1;
   color: var(--white);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgba(20, 24, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   pointer-events: none;
 }
 
@@ -661,9 +659,8 @@ app-login-gate {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.06em;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgba(20, 24, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: var(--white);
   transition: background-color 0.2s ease, color 0.2s ease;
 }

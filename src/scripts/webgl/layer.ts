@@ -4,6 +4,7 @@ export interface LayerEffect {
   element: HTMLElement;
   order?: number;
   readonly animated?: boolean;
+  readonly targetFps?: number;
   setup?(renderer: THREE.WebGLRenderer): void;
   update?(rect: DOMRect, elapsed: number): void;
   render?(renderer: THREE.WebGLRenderer, rect: DOMRect, elapsed: number): void;
@@ -12,8 +13,13 @@ export interface LayerEffect {
   dispose?(): void;
 }
 
-const MAX_DPR = 2;
-const MAX_PIXELS = 8_294_400; // ~3840x2160
+export interface WebGLLayerOptions {
+  maxDpr?: number;
+  maxPixels?: number;
+}
+
+const DEFAULT_MAX_DPR = 1.25;
+const DEFAULT_MAX_PIXELS = 1_650_000;
 const MAX_DT = 1 / 30;
 
 export function createDeltaClock() {
@@ -25,30 +31,36 @@ export function createDeltaClock() {
   };
 }
 
-function safePixelRatio(width: number, height: number): number {
-  const base = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+function safePixelRatio(width: number, height: number, maxDpr: number, maxPixels: number): number {
+  const base = Math.min(window.devicePixelRatio || 1, maxDpr);
   const pixels = width * base * height * base;
-  return pixels <= MAX_PIXELS ? base : base * Math.sqrt(MAX_PIXELS / pixels);
+  return pixels <= maxPixels ? base : base * Math.sqrt(maxPixels / pixels);
 }
 
 export class WebGLLayer {
   readonly canvas: HTMLCanvasElement;
   readonly antialias: boolean;
+  private readonly maxDpr: number;
+  private readonly maxPixels: number;
   renderer: THREE.WebGLRenderer | null = null;
   private effects = new Set<LayerEffect>();
   private setupDone = new WeakSet<LayerEffect>();
   private rafId = 0;
   private elapsed = 0;
   private lastNow = 0;
+  private lastRenderNow = 0;
+  private forceRender = true;
   private disposed = false;
   private cachedWidth = 0;
   private cachedHeight = 0;
   private cachedRect = new DOMRect(0, 0, 0, 0);
   private resizeObs: ResizeObserver | null = null;
 
-  constructor(canvas: HTMLCanvasElement, antialias = false) {
+  constructor(canvas: HTMLCanvasElement, antialias = false, options?: WebGLLayerOptions) {
     this.canvas = canvas;
     this.antialias = antialias;
+    this.maxDpr = options?.maxDpr ?? DEFAULT_MAX_DPR;
+    this.maxPixels = options?.maxPixels ?? DEFAULT_MAX_PIXELS;
   }
 
   private refreshBounds = () => {
@@ -72,6 +84,18 @@ export class WebGLLayer {
     }
   };
 
+  private handleVisibility = () => {
+    if (document.hidden) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    } else {
+      this.lastNow = 0;
+      if (this.hasAnimated()) {
+        this.schedule();
+      }
+    }
+  };
+
   init() {
     this.refreshBounds();
     if (typeof ResizeObserver !== 'undefined') {
@@ -79,6 +103,7 @@ export class WebGLLayer {
       this.resizeObs.observe(this.canvas);
     }
     document.addEventListener('scroll', this.handleScroll, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', this.handleVisibility);
     window.addEventListener('resize', this.handleResize);
     window.visualViewport?.addEventListener('resize', this.handleResize);
     this.canvas.addEventListener('webglcontextlost', this.handleContextLost);
@@ -113,6 +138,7 @@ export class WebGLLayer {
     if (!r) return Promise.reject(new Error('WebGL unavailable'));
     return new Promise((resolve) => {
       cancelAnimationFrame(this.rafId);
+      this.forceRender = true;
       this.rafId = requestAnimationFrame((now) => {
         this.render(now);
         resolve();
@@ -130,8 +156,14 @@ export class WebGLLayer {
     this.schedule();
   }
 
+  private scheduleNextLoop() {
+    if (this.disposed || this.rafId || !this.renderer || document.hidden) return;
+    this.rafId = requestAnimationFrame(this.render);
+  }
+
   schedule = () => {
-    if (this.disposed || this.rafId || !this.renderer) return;
+    this.forceRender = true;
+    if (this.disposed || this.rafId || !this.renderer || document.hidden) return;
     this.rafId = requestAnimationFrame(this.render);
   };
 
@@ -140,7 +172,7 @@ export class WebGLLayer {
     const w = this.cachedWidth || el.clientWidth;
     const h = this.cachedHeight || el.clientHeight;
     if (w <= 0 || h <= 0) return false;
-    const dpr = safePixelRatio(w, h);
+    const dpr = safePixelRatio(w, h, this.maxDpr, this.maxPixels);
     const targetW = Math.floor(w * dpr);
     const targetH = Math.floor(h * dpr);
     if (el.width !== targetW || el.height !== targetH) {
@@ -150,20 +182,38 @@ export class WebGLLayer {
     return true;
   }
 
+  private requiredFps(): number {
+    let maxFps = -1;
+    for (const e of this.effects) {
+      if (!e.animated) continue;
+      if (!e.targetFps || e.targetFps <= 0) return 0;
+      if (e.targetFps > maxFps) maxFps = e.targetFps;
+    }
+    return maxFps > 0 ? maxFps : 0;
+  }
+
   private render = (now: number) => {
     this.rafId = 0;
     const renderer = this.renderer;
-    if (!renderer || this.disposed || !this.canvas.isConnected) return;
+    if (!renderer || this.disposed || !this.canvas.isConnected || document.hidden) return;
+
+    const fps = this.requiredFps();
+    if (!this.forceRender && fps > 0 && this.lastRenderNow > 0 && now - this.lastRenderNow < (1000 / fps) - 2) {
+      this.scheduleNextLoop();
+      return;
+    }
 
     const dt = this.lastNow ? Math.min((now - this.lastNow) / 1000, MAX_DT) : 0;
     this.lastNow = now;
+    this.lastRenderNow = now;
+    this.forceRender = false;
     this.elapsed += dt;
 
     if (this.cachedWidth <= 0 || this.cachedHeight <= 0) {
       this.refreshBounds();
     }
     if (!this.fitCanvas(renderer)) {
-      if (this.hasAnimated()) this.schedule();
+      if (this.hasAnimated()) this.scheduleNextLoop();
       return;
     }
 
@@ -207,7 +257,7 @@ export class WebGLLayer {
       }
     }
 
-    if (this.hasAnimated()) this.schedule();
+    if (this.hasAnimated()) this.scheduleNextLoop();
   };
 
   private hasAnimated(): boolean {
@@ -222,6 +272,7 @@ export class WebGLLayer {
     this.resizeObs?.disconnect();
     this.resizeObs = null;
     document.removeEventListener('scroll', this.handleScroll, { capture: true });
+    document.removeEventListener('visibilitychange', this.handleVisibility);
     window.removeEventListener('resize', this.handleResize);
     window.visualViewport?.removeEventListener('resize', this.handleResize);
     this.canvas.removeEventListener('webglcontextlost', this.handleContextLost);

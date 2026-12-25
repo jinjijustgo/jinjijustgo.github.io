@@ -139,7 +139,7 @@ vec3 objectNormal = normalize(vec3(-_wg.y, -_wg.z, 1.0));
  * High-subdivision parametric ribbon animated on the GPU via createChromeWaveMaterial.
  */
 export function buildChromeWaveSurface(material: THREE.Material) {
-  const geo = new THREE.PlaneGeometry(6.8, 4.2, 96, 60);
+  const geo = new THREE.PlaneGeometry(6.8, 4.2, 56, 36);
   return new THREE.Mesh(geo, material);
 }
 

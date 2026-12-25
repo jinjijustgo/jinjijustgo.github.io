@@ -10,7 +10,7 @@ import {
   createChromeMaterial,
   createChromeWaveMaterial,
 } from './webgl/chrome-material';
-import { crtMood, getScroller, motionPreference, pendingHomeHash, setChannelBadge } from './state';
+import { crtMood, gateControl, getScroller, motionPreference, pendingHomeHash, setChannelBadge } from './state';
 import { fetchVisitorCount } from '../lib/supabase-public';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -299,18 +299,49 @@ export function mountHomePage(): () => void {
       ? { vanish: clamp01(enterNext), arriving: false }
       : { vanish: clamp01(1 - enterCurr), arriving: true };
 
-  const layer = new WebGLLayer(canvas, true).init();
+  const layer = new WebGLLayer(canvas, false, { maxDpr: 1.15, maxPixels: 1_550_000 }).init();
   const dissolve = createNoiseDissolvePass(150);
   const chrome = createChromeMaterial(1.7, true);
   const waveChrome = createChromeWaveMaterial(1.7, true);
   const deltaClock = createDeltaClock();
-  const texLoader = new THREE.TextureLoader();
+  let disposed = false;
+
+  const loadDecodedTexture = (
+    url: string,
+    onReady: (tex: THREE.Texture, img: HTMLImageElement) => void,
+  ): THREE.Texture => {
+    const img = new Image();
+    img.decoding = 'async';
+    const tex = new THREE.Texture(img);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+
+    const finalize = () => {
+      if (disposed) return;
+      tex.needsUpdate = true;
+      layer.renderer?.initTexture(tex);
+      onReady(tex, img);
+      layer.schedule();
+    };
+
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(finalize);
+      } else {
+        finalize();
+      }
+    };
+    img.src = url;
+    return tex;
+  };
 
   // 1. Bliss Wallpaper Scene
   const blissUniforms = {
     uTex: { value: new THREE.DataTexture(new Uint8Array([46, 123, 232, 255]), 1, 1) },
     uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
-    uTexSize: { value: new THREE.Vector2(1600, 900) },
+    uTexSize: { value: new THREE.Vector2(1342, 716) },
     uMouse: { value: new THREE.Vector2(0, 0) },
     uProgress: { value: 0 },
     uTime: { value: 0 },
@@ -318,14 +349,9 @@ export function mountHomePage(): () => void {
   };
   blissUniforms.uTex.value.needsUpdate = true;
 
-  const blissLoadedTex = texLoader.load('/images/bliss.jpg', (t) => {
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    const img = t.image as HTMLImageElement;
-    if (img && img.width > 0) blissUniforms.uTexSize.value.set(img.width, img.height);
+  const blissLoadedTex = loadDecodedTexture('/images/bliss.webp', (t, img) => {
+    if (img.naturalWidth > 0) blissUniforms.uTexSize.value.set(img.naturalWidth, img.naturalHeight);
     blissUniforms.uTex.value = t;
-    layer.schedule();
   });
   const blissMat = new THREE.ShaderMaterial({
     vertexShader: FS_VERT,
@@ -341,19 +367,14 @@ export function mountHomePage(): () => void {
   const warholUniforms = {
     uTex: { value: new THREE.DataTexture(new Uint8Array([236, 234, 228, 255]), 1, 1) },
     uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
-    uTexSize: { value: new THREE.Vector2(1600, 1000) },
+    uTexSize: { value: new THREE.Vector2(1280, 800) },
     uMouse: { value: new THREE.Vector2(0, 0) },
   };
   warholUniforms.uTex.value.needsUpdate = true;
 
-  const warholLoadedTex = texLoader.load('/images/warhol-artifact.png', (t) => {
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    const img = t.image as HTMLImageElement;
-    if (img && img.width > 0) warholUniforms.uTexSize.value.set(img.width, img.height);
+  const warholLoadedTex = loadDecodedTexture('/images/warhol-artifact.webp', (t, img) => {
+    if (img.naturalWidth > 0) warholUniforms.uTexSize.value.set(img.naturalWidth, img.naturalHeight);
     warholUniforms.uTex.value = t;
-    layer.schedule();
   });
   const warholMat = new THREE.ShaderMaterial({
     vertexShader: FS_VERT,
@@ -377,24 +398,28 @@ export function mountHomePage(): () => void {
   const frameMats: THREE.Material[] = [];
 
   const frameSpecs: Array<[number, number, number, number, number, number, string]> = [
-    [-2.75, 1.05, -0.45, 0.14, 0.94, 1.4, '/images/gallery/photo-01.png'],
-    [-2.42, -1.12, 0.08, -0.12, 1.38, 0.92, '/images/gallery/photo-02.png'],
-    [2.65, 0.98, -0.35, -0.15, 1.36, 0.91, '/images/gallery/photo-03.png'],
-    [2.45, -1.08, -0.6, 0.12, 1.15, 0.98, '/images/gallery/photo-04.png'],
-    [-0.15, 2.02, -0.95, 0.05, 1.38, 0.92, '/images/gallery/photo-05.png'],
-    [0.2, -2.02, -0.8, -0.06, 0.94, 1.4, '/images/gallery/photo-06.png'],
+    [-2.75, 1.05, -0.45, 0.14, 0.94, 1.4, '/images/gallery/photo-01.webp'],
+    [-2.42, -1.12, 0.08, -0.12, 1.38, 0.92, '/images/gallery/photo-02.webp'],
+    [2.65, 0.98, -0.35, -0.15, 1.36, 0.91, '/images/gallery/photo-03.webp'],
+    [2.45, -1.08, -0.6, 0.12, 1.15, 0.98, '/images/gallery/photo-04.webp'],
+    [-0.15, 2.02, -0.95, 0.05, 1.38, 0.92, '/images/gallery/photo-05.webp'],
+    [0.2, -2.02, -0.8, -0.06, 0.94, 1.4, '/images/gallery/photo-06.webp'],
   ];
 
-  const frameMeshes = frameSpecs.map(([x, y, z, rz, w, h, url]) => {
+  const framePlaceholderTex = new THREE.DataTexture(new Uint8Array([36, 70, 107, 255]), 1, 1);
+  framePlaceholderTex.colorSpace = THREE.SRGBColorSpace;
+  framePlaceholderTex.needsUpdate = true;
+  frameTextures.push(framePlaceholderTex);
+
+  const frameArtMats: THREE.MeshBasicMaterial[] = [];
+  const frameMeshes = frameSpecs.map(([x, y, z, rz, w, h]) => {
     const group = new THREE.Group();
     const borderGeo = new THREE.BoxGeometry(w + 0.06, h + 0.06, 0.03);
     const artGeo = new THREE.PlaneGeometry(w, h);
     frameGeos.push(borderGeo, artGeo);
 
-    const t = texLoader.load(url, () => layer.schedule());
-    t.colorSpace = THREE.SRGBColorSpace;
-    frameTextures.push(t);
-    const artMat = new THREE.MeshBasicMaterial({ map: t });
+    const artMat = new THREE.MeshBasicMaterial({ map: framePlaceholderTex });
+    frameArtMats.push(artMat);
     frameMats.push(artMat);
 
     const rimMat = new THREE.MeshStandardMaterial({ color: 0x3b638a, roughness: 0.38, metalness: 0.45 });
@@ -412,6 +437,17 @@ export function mountHomePage(): () => void {
     frameScene.add(group);
     return group;
   });
+
+  const frameLoadTimer = window.setTimeout(() => {
+    if (disposed) return;
+    frameSpecs.forEach(([, , , , , , url], idx) => {
+      const mat = frameArtMats[idx];
+      const tex = loadDecodedTexture(url, (loaded) => {
+        mat.map = loaded;
+      });
+      frameTextures.push(tex);
+    });
+  }, 120);
 
   // 4. Writing: Silky 3D Chrome Liquid Wave
   const waveScene = new THREE.Scene();
@@ -492,16 +528,15 @@ export function mountHomePage(): () => void {
   const dust = new THREE.Points(dustGeo, dustMat);
   envScene.add(dust);
 
-  // Mouse parallax
+  // Unified mouse parallax & scroll damping (driven inside effect.update — zero extra gsap.ticker loops)
   const mouse = { x: 0, y: 0 };
-  let prevMouseX = 0;
-  let prevMouseY = 0;
+  let targetMouseX = 0;
+  let targetMouseY = 0;
   let lastAspect = 0;
-  const qx = gsap.quickTo(mouse, 'x', { duration: 0.8, ease: 'power3.out' });
-  const qy = gsap.quickTo(mouse, 'y', { duration: 0.8, ease: 'power3.out' });
   const onPointerMove = (e: PointerEvent) => {
-    qx((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1);
-    qy((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
+    if (gateControl.active.get()) return;
+    targetMouseX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    targetMouseY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
     layer.schedule();
   };
   window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -509,7 +544,7 @@ export function mountHomePage(): () => void {
   // Scroll damping state for silky transitions
   let targetOverall = 0;
   let renderedOverall = 0;
-  let damperActive = false;
+  let syncAtmosphere = () => {};
 
   const isVisible = () => {
     const visBliss = state.introOut < 0.99 || state.tail > 0.01;
@@ -525,13 +560,28 @@ export function mountHomePage(): () => void {
     element: canvas,
     order: 1,
     get animated() {
-      if (motionPreference.isReduced()) return false;
+      if (gateControl.active.get() || motionPreference.isReduced()) return false;
       const v = isVisible();
-      const mouseDirty = Math.abs(mouse.x - prevMouseX) + Math.abs(mouse.y - prevMouseY) > 0.00015;
-      return v.visBliss || v.visFrame || v.visWriting || v.visCinema || v.visSignal || mouseDirty || damperActive;
+      const mouseDirty = Math.abs(targetMouseX - mouse.x) + Math.abs(targetMouseY - mouse.y) > 0.00015;
+      const scrollDirty = Math.abs(targetOverall - renderedOverall) > 0.00015;
+      return v.visBliss || v.visFrame || v.visWriting || v.visCinema || v.visSignal || mouseDirty || scrollDirty;
+    },
+    setup(renderer: THREE.WebGLRenderer) {
+      renderer.compile(frameScene, frameCam);
+      renderer.compile(waveScene, waveCam);
+      renderer.compile(cinemaScene, cinemaCam);
+      renderer.compile(envScene, envCam);
+      const cw = Math.max(1, canvas.clientWidth || window.innerWidth);
+      const ch = Math.max(1, canvas.clientHeight || window.innerHeight);
+      dissolve.warmup(renderer, cw, ch, () => {
+        blissQuad.render(renderer);
+        warholQuad.render(renderer);
+      });
     },
     update(rect: DOMRect, elapsed: number) {
       const dt = deltaClock(elapsed);
+      if (gateControl.active.get()) return;
+
       const aspect = Math.max(0.1, rect.width / Math.max(1, rect.height));
       if (Math.abs(aspect - lastAspect) > 1e-4) {
         lastAspect = aspect;
@@ -545,8 +595,26 @@ export function mountHomePage(): () => void {
         envCam.updateProjectionMatrix();
       }
 
-      prevMouseX = mouse.x;
-      prevMouseY = mouse.y;
+      if (dt > 0) {
+        const mAlpha = 1 - Math.exp(-8 * dt);
+        mouse.x += (targetMouseX - mouse.x) * mAlpha;
+        mouse.y += (targetMouseY - mouse.y) * mAlpha;
+        if (Math.abs(targetMouseX - mouse.x) <= 0.00015) mouse.x = targetMouseX;
+        if (Math.abs(targetMouseY - mouse.y) <= 0.00015) mouse.y = targetMouseY;
+
+        const sDiff = targetOverall - renderedOverall;
+        if (Math.abs(sDiff) > 0.00015) {
+          if (motionPreference.isReduced() || Math.abs(sDiff) > 0.45) {
+            renderedOverall = targetOverall;
+          } else {
+            const sAlpha = 1 - Math.exp(-18 * dt);
+            renderedOverall += sDiff * sAlpha;
+            if (Math.abs(targetOverall - renderedOverall) <= 0.00015) renderedOverall = targetOverall;
+          }
+          state.overall = renderedOverall;
+          syncAtmosphere();
+        }
+      }
 
       const v = isVisible();
       if (v.visBliss) {
@@ -588,6 +656,7 @@ export function mountHomePage(): () => void {
       }
     },
     render(renderer: THREE.WebGLRenderer, rect: DOMRect) {
+      if (gateControl.active.get()) return;
       const w = Math.max(1, rect.width);
       const h = Math.max(1, rect.height);
 
@@ -663,6 +732,10 @@ export function mountHomePage(): () => void {
   layer.add(effect);
   void layer.start().catch(() => {});
 
+  const unsubGate = gateControl.active.subscribe((active) => {
+    if (!active) layer.schedule();
+  });
+
   const lastOp = new WeakMap<HTMLElement, number>();
   const applyFade = (el: HTMLElement | null, opacity: number, yOffset = 10) => {
     if (!el) return;
@@ -683,8 +756,10 @@ export function mountHomePage(): () => void {
 
   let lastBgCss = '';
   let lastBadgeIndex = '';
+  let lastScanMin = -1;
+  let lastNoise = -1;
 
-  const syncAtmosphere = () => {
+  syncAtmosphere = () => {
     const p = state.overall;
     state.introOut = smoothRange(p, 0.04, 0.16);
     state.enter.artifact = smoothRange(p, 0.10, 0.17);
@@ -711,32 +786,15 @@ export function mountHomePage(): () => void {
       lastBgCss = s.bgCss;
       canvasWrap.style.backgroundColor = s.bgCss;
     }
-    crtMood.set({ scanMin: s.scanMin, noise: s.noise });
+    if (Math.abs(s.scanMin - lastScanMin) >= 0.005 || Math.abs(s.noise - lastNoise) >= 0.005) {
+      lastScanMin = s.scanMin;
+      lastNoise = s.noise;
+      crtMood.set({ scanMin: s.scanMin, noise: s.noise });
+    }
     if (s.index !== lastBadgeIndex) {
       lastBadgeIndex = s.index;
       setChannelBadge(s.index, s.label, s.swatch);
     }
-    layer.schedule();
-  };
-
-  let lastDamperMs = performance.now();
-  const dampTick = () => {
-    const now = performance.now();
-    const dt = Math.min((now - lastDamperMs) / 1000, 0.05);
-    lastDamperMs = now;
-    const diff = targetOverall - renderedOverall;
-    if (motionPreference.isReduced() || Math.abs(diff) > 0.45 || Math.abs(diff) <= 0.00015) {
-      renderedOverall = targetOverall;
-      state.overall = renderedOverall;
-      syncAtmosphere();
-      damperActive = false;
-      gsap.ticker.remove(dampTick);
-      return;
-    }
-    const alpha = 1 - Math.exp(-18 * dt);
-    renderedOverall += diff * alpha;
-    state.overall = renderedOverall;
-    syncAtmosphere();
   };
 
   const scheduleDamper = () => {
@@ -744,13 +802,8 @@ export function mountHomePage(): () => void {
       renderedOverall = targetOverall;
       state.overall = renderedOverall;
       syncAtmosphere();
-      return;
     }
-    if (!damperActive) {
-      damperActive = true;
-      lastDamperMs = performance.now();
-      gsap.ticker.add(dampTick);
-    }
+    layer.schedule();
   };
 
   const triggers: ScrollTrigger[] = [];
@@ -778,11 +831,8 @@ export function mountHomePage(): () => void {
           targetOverall = 0;
           renderedOverall = 0;
           state.overall = 0;
-          if (damperActive) {
-            damperActive = false;
-            gsap.ticker.remove(dampTick);
-          }
           syncAtmosphere();
+          layer.schedule();
         },
       }),
     );
@@ -797,11 +847,8 @@ export function mountHomePage(): () => void {
     targetOverall = targetP;
     renderedOverall = targetP;
     state.overall = targetP;
-    if (damperActive) {
-      damperActive = false;
-      gsap.ticker.remove(dampTick);
-    }
     syncAtmosphere();
+    layer.schedule();
   };
 
   ScrollTrigger.refresh();
@@ -820,10 +867,9 @@ export function mountHomePage(): () => void {
   window.addEventListener('hashchange', onHashChange);
 
   return () => {
-    if (damperActive) {
-      damperActive = false;
-      gsap.ticker.remove(dampTick);
-    }
+    disposed = true;
+    clearTimeout(frameLoadTimer);
+    unsubGate();
     if (canvasWrap) canvasWrap.style.backgroundColor = '';
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('hashchange', onHashChange);

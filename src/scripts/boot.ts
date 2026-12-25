@@ -1,10 +1,8 @@
-import { crtMood, moodForTheme, motionPreference, updateScrollbarWidth } from './state';
+import { crtMood, gateControl, getScroller, moodForTheme, motionPreference, updateScrollbarWidth } from './state';
 import { initCrtCanvas } from './crt-canvas';
-import { initLoginGate } from './login-gate';
 import { initMenuController } from './menu';
 import { initSwupRouter } from './swup-router';
 import { pageReady } from './page-ready';
-import { initSmoothWheel } from './smooth-wheel';
 
 let activeCleanup: (() => void) | null = null;
 
@@ -128,8 +126,22 @@ async function bootstrap() {
   window.addEventListener('resize', updateScrollbarWidth);
 
   initCrtCanvas();
-  initLoginGate();
-  initSmoothWheel();
+
+  if (!gateControl.isLoggedIn()) {
+    gateControl.active.set(true);
+    const { initLoginGate } = await import('./login-gate');
+    initLoginGate();
+  } else {
+    gateControl.active.set(false);
+    const scroller = getScroller();
+    if (scroller) scroller.inert = false;
+    gateControl.setLogoutHandler(() => {
+      void import('./login-gate').then((m) => {
+        m.initLoginGate();
+        gateControl.requestLogout();
+      });
+    });
+  }
 
   const menu = initMenuController();
   initSwupRouter({
@@ -143,7 +155,7 @@ async function bootstrap() {
   });
 
   await mountCurrentPage();
-  await pageReady(document.querySelector('#swup'), 3200);
+  await pageReady(document.querySelector('#swup'), 900);
   document.documentElement.removeAttribute('data-page-pending');
   document.documentElement.removeAttribute('data-scanlines-pending');
 }

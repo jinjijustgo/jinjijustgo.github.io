@@ -20,8 +20,6 @@ void main() {
 
 const COMPOSITE_FRAG = `
 uniform sampler2D baseTexture;
-uniform sampler2D screenBloomTexture;
-uniform sampler2D ledBloomTexture;
 varying vec2 vUv;
 
 vec3 RRTAndODTFit(vec3 v) {
@@ -56,8 +54,7 @@ vec3 sRGBTransferOETF(vec3 value) {
 }
 
 void main() {
-  vec3 bloom = texture2D(screenBloomTexture, vUv).rgb + texture2D(ledBloomTexture, vUv).rgb;
-  vec3 color = acesFilmic(texture2D(baseTexture, vUv).rgb + bloom);
+  vec3 color = acesFilmic(texture2D(baseTexture, vUv).rgb);
   gl_FragColor = vec4(sRGBTransferOETF(color), 1.0);
 }
 `;
@@ -80,14 +77,14 @@ function buildProceduralMonitor(blissTex: THREE.Texture | null) {
     map: blissTex,
     emissiveMap: blissTex,
     emissive: new THREE.Color('#ffffff'),
-    emissiveIntensity: 0.68,
+    emissiveIntensity: 0.72,
     roughness: 0.85,
     metalness: 0.0,
   });
   const ledMat = new THREE.MeshStandardMaterial({
     color: 0x194022,
     emissive: new THREE.Color('#38ff62'),
-    emissiveIntensity: 0.95,
+    emissiveIntensity: 1.35,
     roughness: 0.4,
     metalness: 0.1,
   });
@@ -197,6 +194,7 @@ class LoginGateController {
 
   private openGate(isLogout: boolean) {
     this.active = true;
+    gateControl.active.set(true);
     const scroller = getScroller();
     if (scroller) scroller.inert = true;
     if (this.backdropEl) {
@@ -210,6 +208,7 @@ class LoginGateController {
 
   private hideDom() {
     this.active = false;
+    gateControl.active.set(false);
     this.labelShown = false;
     if (this.backdropEl) {
       this.backdropEl.hidden = true;
@@ -245,12 +244,12 @@ class LoginGateController {
 
     // Load Bliss directly onto the 3D monitor screen
     const loader = new THREE.TextureLoader();
-    const blissTex = loader.load('/images/bliss.jpg', () => scheduleCrt());
+    const blissTex = loader.load('/images/bliss.webp', () => scheduleCrt());
     blissTex.colorSpace = THREE.SRGBColorSpace;
     blissTex.minFilter = THREE.LinearFilter;
     blissTex.magFilter = THREE.LinearFilter;
 
-    const { monitor, screenMesh, ledMesh, screenMat } = buildProceduralMonitor(blissTex);
+    const { monitor, screenMat } = buildProceduralMonitor(blissTex);
     scene.add(monitor);
 
     const spot = new THREE.SpotLight(0x52a9ff, 12, 18, Math.PI / 7.2, 0.95, 2.0);
@@ -271,15 +270,10 @@ class LoginGateController {
     camera.lookAt(isLogout ? lookEnd : lookStart);
 
     const diveState = { t: isLogout ? 1 : 0 };
-    const screenSet = new Set<THREE.Object3D>([screenMesh]);
-    const ledSet = new Set<THREE.Object3D>([ledMesh]);
-    const blackMat = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false });
-    const savedMats = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
 
     let envRT: THREE.WebGLRenderTarget | null = null;
-    let screenComposer: EffectComposer | null = null;
-    let ledComposer: EffectComposer | null = null;
     let finalComposer: EffectComposer | null = null;
+    let bloomPass: UnrealBloomPass | null = null;
     let lastW = 0;
     let lastH = 0;
 
@@ -336,28 +330,19 @@ class LoginGateController {
       const dpr = renderer.getPixelRatio();
       const pass = new RenderPass(scene, camera);
 
-      const mkBloom = (strength: number, radius: number) => {
-        const comp = new EffectComposer(renderer);
-        comp.renderToScreen = false;
-        comp.addPass(pass);
-        const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), strength, radius, 0);
-        comp.addPass(bloom);
-        return { comp, bloom };
-      };
-
-      const sb = mkBloom(0.18, 0.16);
-      const lb = mkBloom(0.5, 0.05);
-      screenComposer = sb.comp;
-      ledComposer = lb.comp;
-
       finalComposer = new EffectComposer(renderer);
       finalComposer.addPass(pass);
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(Math.max(1, w >> 1), Math.max(1, h >> 1)),
+        0.24,
+        0.22,
+        0.56,
+      );
+      finalComposer.addPass(bloomPass);
       const composite = new ShaderPass(
         new THREE.ShaderMaterial({
           uniforms: {
             baseTexture: { value: null },
-            screenBloomTexture: { value: sb.bloom.renderTargetsHorizontal[0].texture },
-            ledBloomTexture: { value: lb.bloom.renderTargetsHorizontal[0].texture },
           },
           vertexShader: COMPOSITE_VERT,
           fragmentShader: COMPOSITE_FRAG,
@@ -367,25 +352,8 @@ class LoginGateController {
       composite.needsSwap = true;
       finalComposer.addPass(composite);
 
-      for (const c of [screenComposer, ledComposer, finalComposer]) {
-        c.setPixelRatio(dpr);
-        c.setSize(w, h);
-      }
-    };
-
-    const renderIsolated = (comp: EffectComposer, allow: Set<THREE.Object3D>) => {
-      const prevBg = scene.background;
-      scene.background = new THREE.Color(0x000000);
-      scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh && !allow.has(obj)) {
-          savedMats.set(obj, obj.material);
-          obj.material = blackMat;
-        }
-      });
-      comp.render();
-      for (const [mesh, mat] of savedMats) mesh.material = mat;
-      savedMats.clear();
-      scene.background = prevBg;
+      finalComposer.setPixelRatio(dpr);
+      finalComposer.setSize(w, h);
     };
 
     const isActive = () => this.active;
@@ -405,7 +373,7 @@ class LoginGateController {
         }
         const target = new THREE.Vector3().lerpVectors(lookStart, lookEnd, diveState.t);
         camera.lookAt(target);
-        screenMat.emissiveIntensity = 0.68 + 0.03 * Math.sin(elapsed * 1.8);
+        screenMat.emissiveIntensity = 0.72 + 0.03 * Math.sin(elapsed * 1.8);
       },
       render(renderer, rect) {
         if (!isActive() && diveState.t === 0) return;
@@ -417,17 +385,14 @@ class LoginGateController {
           lastH = h;
         } else if (w !== lastW || h !== lastH) {
           const dpr = renderer.getPixelRatio();
-          for (const c of [screenComposer, ledComposer, finalComposer]) {
-            c?.setPixelRatio(dpr);
-            c?.setSize(w, h);
-          }
+          finalComposer.setPixelRatio(dpr);
+          finalComposer.setSize(w, h);
+          bloomPass?.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
           lastW = w;
           lastH = h;
         }
-        if (screenComposer && ledComposer && finalComposer) {
+        if (finalComposer) {
           renderer.setScissorTest(false);
-          renderIsolated(screenComposer, screenSet);
-          renderIsolated(ledComposer, ledSet);
           finalComposer.render();
           renderer.setScissorTest(true);
         } else {
@@ -494,11 +459,20 @@ class LoginGateController {
     this.cleanupScene = () => {
       this.backdropEl?.removeEventListener('pointermove', onPointerMove);
       this.backdropEl?.removeEventListener('click', onPointerClick);
+      const geos = new Set<THREE.BufferGeometry>();
+      const mats = new Set<THREE.Material>();
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          geos.add(obj.geometry);
+          if (Array.isArray(obj.material)) obj.material.forEach((m) => mats.add(m));
+          else mats.add(obj.material);
+        }
+      });
+      geos.forEach((g) => g.dispose());
+      mats.forEach((m) => m.dispose());
       blissTex.dispose();
-      blackMat.dispose();
       envRT?.dispose();
-      screenComposer?.dispose();
-      ledComposer?.dispose();
+      bloomPass?.dispose();
       finalComposer?.dispose();
     };
   }
@@ -530,6 +504,7 @@ class LoginGateController {
   dive() {
     if (!this.active || this.animating) return;
     this.animating = true;
+    gateControl.active.set(false);
     gateControl.markLoggedIn();
     if (this.cursorLabel) this.cursorLabel.hidden = true;
     if (this.enterBtn) this.enterBtn.hidden = true;
@@ -550,6 +525,7 @@ class LoginGateController {
     const scroller = getScroller();
     if (scroller) scroller.inert = true;
     this.active = true;
+    gateControl.active.set(true);
     this.detach3D();
     this.mount3DScene(true);
     if (this.startPullOut) {

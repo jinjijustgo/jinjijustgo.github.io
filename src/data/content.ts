@@ -163,7 +163,7 @@ export const ESSAYS: Essay[] = [
     enTitle: 'From Daylight to Darkroom',
     readTime: '4 min',
     excerpt: '不想用文字告诉别人“你正在进入哪一层”。光线的明暗和色彩的冷暖，本来就比标签更有说服力。',
-    cover: '/images/writing/essay-01.png',
+    cover: '/images/writing/essay-01.webp',
     coverCaption: 'FIG.01 — 光线与波形视觉草稿（演示图）',
     paragraphs: [
       '大多数个人网站一打开就想把所有东西摊在桌面上：头像、简介、项目卡片、社交媒体图标。它高效，像一张标准化的名片，但我总觉得少了点推门进去之后光线慢慢暗下来的过程。',
@@ -181,7 +181,7 @@ export const ESSAYS: Essay[] = [
     enTitle: 'Night Scouting Notes',
     readTime: '3 min',
     excerpt: '拍夜景最怕的不是黑，而是所有光源都失去了方向。记录一次在楼梯间和雨夜窗口里测试反光的笔记。',
-    cover: '/images/writing/essay-02.png',
+    cover: '/images/writing/essay-02.webp',
     coverCaption: 'FIG.02 — 窗口斜向反射光比测试（演示图）',
     paragraphs: [
       '昨晚带着一支小灯和一台便携相机去看了三处备用外景。真正的惊喜往往不在预设的机位上，而在走廊拐角那块反光的磨砂玻璃上——楼下的蓝色冷光和远处一点点暖白车灯在玻璃上叠成了很克制的层次。',
@@ -198,7 +198,7 @@ export const ESSAYS: Essay[] = [
     enTitle: 'Writing as Editing',
     readTime: '5 min',
     excerpt: '很多时候卡住不是因为没东西可写，而是舍不得删掉那些“还不错但并不属于这一段”的句子。',
-    cover: '/images/writing/essay-03.png',
+    cover: '/images/writing/essay-03.webp',
     coverCaption: 'FIG.03 — 桌面聚光与文字留白（演示图）',
     paragraphs: [
       '剪辑台上最常见的动作不是拼接，而是把一个拍得很辛苦的镜头拖出时间线。写作也是一样：初稿往往是在堆积感受，真正让它站起来的，是后来冷着心删掉的那一半。',
@@ -235,7 +235,7 @@ export const CINEMA_FRAMES: CinemaFrame[] = [
     categoryLabel: '剧照',
     date: '2026-12-19',
     camera: '35mm / T2.0 / 1/48s',
-    image: '/images/cinema/frame-01.png',
+    image: '/images/cinema/frame-01.webp',
     note: '使用头顶冷蓝荧光与远处对称透视压出孤独感，人物剪影不做补光。',
   },
   {
@@ -246,7 +246,7 @@ export const CINEMA_FRAMES: CinemaFrame[] = [
     categoryLabel: '剧照',
     date: '2026-12-15',
     camera: '50mm / T2.8 / ISO 1600',
-    image: '/images/cinema/frame-02.png',
+    image: '/images/cinema/frame-02.webp',
     note: '模拟夜半推门而入的狭长光束，保留台阶几何节奏。',
   },
   {
@@ -257,7 +257,7 @@ export const CINEMA_FRAMES: CinemaFrame[] = [
     categoryLabel: '花絮',
     date: '2026-12-11',
     camera: '28mm / BTS Still',
-    image: '/images/cinema/frame-03.png',
+    image: '/images/cinema/frame-03.webp',
     note: '小空间顶光很难藏灯脚，最后用了斜拉支架把光线压到正中桌面上。',
   },
   {
@@ -268,7 +268,7 @@ export const CINEMA_FRAMES: CinemaFrame[] = [
     categoryLabel: '分镜',
     date: '2026-11-29',
     camera: 'Paper / 2.39:1',
-    image: '/images/cinema/frame-04.png',
+    image: '/images/cinema/frame-04.webp',
     note: '计划用一组缓慢推进的中心对称镜头完成从日常到梦境的转场。',
   },
   {
@@ -279,7 +279,7 @@ export const CINEMA_FRAMES: CinemaFrame[] = [
     categoryLabel: '灯光测试',
     date: '2026-11-22',
     camera: '50mm / T2.0 / WB 4800K',
-    image: '/images/cinema/frame-05.png',
+    image: '/images/cinema/frame-05.webp',
     note: '对比 1:6 的光比，确认暗部蓝阶不会断层，高光边缘保留一点柔和溢出。',
   },
   {
@@ -290,7 +290,7 @@ export const CINEMA_FRAMES: CinemaFrame[] = [
     categoryLabel: '剧照',
     date: '2026-12-20',
     camera: '85mm / T4.0 / Dawn',
-    image: '/images/cinema/frame-06.png',
+    image: '/images/cinema/frame-06.webp',
     note: '蓝调时刻仅有不到 20 分钟可用窗口，第一条直接保下。',
   },
 ];
@@ -307,7 +307,7 @@ export const CINEMA_LOGS: CinemaLog[] = [
       '原本担心天气预报里的多云会让结尾空镜显得太闷，结果云层被远处的城市光打亮，反而多出了一层细腻的过渡。',
       '这一镜拍完后，整部片子的外景基本收齐，接下来重点是把第 11 到 14 场室内夜戏和补录的环境声收尾。',
     ],
-    image: '/images/cinema/frame-06.png',
+    image: '/images/cinema/frame-06.webp',
   },
   {
     day: 'DAY 12',
@@ -320,7 +320,7 @@ export const CINEMA_LOGS: CinemaLog[] = [
       '最开始试了三盏灯想把墙面纹理全打出来，回看监视器觉得太“干净”，不像夜里一个人上楼的感觉。',
       '后来干脆关掉两盏，只让一束光擦过扶手和台阶边缘，节奏瞬间对了。',
     ],
-    image: '/images/cinema/frame-02.png',
+    image: '/images/cinema/frame-02.webp',
   },
   {
     day: 'DAY 06',
@@ -332,7 +332,7 @@ export const CINEMA_LOGS: CinemaLog[] = [
     body: [
       '小团队拍片最有意思的就是一边解决问题一边留花絮。这张工作照虽然构图随意，但回头看特别能记起当时折腾灯光的那股劲儿。',
     ],
-    image: '/images/cinema/frame-03.png',
+    image: '/images/cinema/frame-03.webp',
   },
   {
     day: 'DAY 01',
@@ -344,7 +344,7 @@ export const CINEMA_LOGS: CinemaLog[] = [
     body: [
       '从一开始就不打算拍太多晃动的手持镜头，我想让画面像一台静静凝视的旧显示器，把观众慢慢拉进去。',
     ],
-    image: '/images/cinema/frame-04.png',
+    image: '/images/cinema/frame-04.webp',
   },
 ];
 
@@ -354,7 +354,7 @@ export const PICKUP_PHOTOS: FramePhoto[] = [
     id: 'pk-1',
     no: 'P1',
     title: 'Quiet Corridor',
-    src: '/images/gallery/pickup-01.png',
+    src: '/images/gallery/pickup-01.webp',
     width: 1280,
     height: 720,
     camera: 'Sigma fp (Ver.1.00)',
@@ -372,7 +372,7 @@ export const PICKUP_PHOTOS: FramePhoto[] = [
     id: 'pk-2',
     no: 'P2',
     title: 'Blue Hour Shore',
-    src: '/images/gallery/pickup-02.png',
+    src: '/images/gallery/pickup-02.webp',
     width: 1280,
     height: 720,
     camera: 'Sigma fp (Ver.1.00)',
@@ -390,7 +390,7 @@ export const PICKUP_PHOTOS: FramePhoto[] = [
     id: 'pk-3',
     no: 'P3',
     title: 'Amber Table',
-    src: '/images/gallery/pickup-03.png',
+    src: '/images/gallery/pickup-03.webp',
     width: 1280,
     height: 720,
     camera: 'Sigma fp (Ver.1.00)',
@@ -407,23 +407,23 @@ export const PICKUP_PHOTOS: FramePhoto[] = [
 ];
 
 export const FAVORITE_PHOTOS = [
-  { src: '/images/gallery/favorite-01.png', alt: '黄昏站台人群剪影', caption: 'Favorite / 01 — Platform Mist' },
-  { src: '/images/gallery/favorite-02.png', alt: '暮色走廊中的一束低光', caption: 'Favorite / 02 — Last Light' },
+  { src: '/images/gallery/favorite-01.webp', alt: '黄昏站台人群剪影', caption: 'Favorite / 01 — Platform Mist' },
+  { src: '/images/gallery/favorite-02.webp', alt: '暮色走廊中的一束低光', caption: 'Favorite / 02 — Last Light' },
 ];
 
 export const FRAME_PHOTOS: FramePhoto[] = [
-  { id: 'f01', no: '01', title: 'Concrete Facade', src: '/images/gallery/photo-01.png', width: 600, height: 900, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.5', shutter: '1/640s', iso: '200', whiteBalance: 'Auto', date: '2026-11-21 12:18', location: 'Street East', note: '灰白色水泥墙与低饱和度门面。' },
-  { id: 'f02', no: '02', title: 'Morning Cup', src: '/images/gallery/photo-02.png', width: 900, height: 600, camera: 'Sigma fp', lens: '45mm F2.8 DG', focalLength: '45mm', aperture: 'F2.8', shutter: '1/250s', iso: '400', whiteBalance: 'Daylight', date: '2026-11-19 09:42', location: 'Window Ledge', note: '上午九点半的斜光刚好擦过杯沿。' },
-  { id: 'f03', no: '03', title: 'River Bridge', src: '/images/gallery/photo-03.png', width: 900, height: 600, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F5.6', shutter: '1/160s', iso: '400', whiteBalance: 'Cloudy', date: '2026-11-15 16:55', location: 'Old Wharf', note: '阴天河面上的一道青灰色桥影。' },
-  { id: 'f04', no: '04', title: 'Leaf Shadow', src: '/images/gallery/photo-04.png', width: 840, height: 720, camera: 'Ricoh GR III', lens: '28mm F2.8', focalLength: '28mm', aperture: 'F4.0', shutter: '1/500s', iso: '100', whiteBalance: 'Auto', date: '2026-11-12 14:20', location: 'Alley Wall', note: '白墙上被风吹散的树叶阴影。' },
-  { id: 'f05', no: '05', title: 'Room Frame', src: '/images/gallery/photo-05.png', width: 900, height: 600, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.0', shutter: '1/100s', iso: '800', whiteBalance: '3400K', date: '2026-11-08 19:33', location: 'Studio', note: '一盏低瓦数射灯打在墙面小框上。' },
-  { id: 'f06', no: '06', title: 'Stairwell Shaft', src: '/images/gallery/photo-06.png', width: 600, height: 900, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.8', shutter: '1/200s', iso: '1600', whiteBalance: 'Mono', date: '2026-11-04 17:10', location: 'West Stair', note: '黑白模式下的楼梯切面光。' },
-  { id: 'f07', no: '07', title: 'Fog Horizon', src: '/images/gallery/photo-07.png', width: 900, height: 600, camera: 'Ricoh GR III', lens: '28mm F2.8', focalLength: '28mm', aperture: 'F5.6', shutter: '1/320s', iso: '200', whiteBalance: 'Auto', date: '2026-10-29 06:15', location: 'Harbor', note: '清晨大雾里海与天的边界几乎消失。' },
-  { id: 'f08', no: '08', title: 'Rain Glow', src: '/images/gallery/photo-08.png', width: 800, height: 600, camera: 'Sigma fp', lens: '45mm F2.8 DG', focalLength: '45mm', aperture: 'F2.8', shutter: '1/50s', iso: '3200', whiteBalance: 'Auto', date: '2026-10-22 22:08', location: 'Overpass', note: '雨后高架桥下的冷暖散景。' },
-  { id: 'f09', no: '09', title: 'Sky Slit', src: '/images/gallery/photo-09.png', width: 600, height: 900, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F4.0', shutter: '1/400s', iso: '100', whiteBalance: 'Auto', date: '2026-10-18 11:02', location: 'District B', note: '两栋楼之间挤出的一道天空。' },
-  { id: 'f10', no: '10', title: 'Projector Beam', src: '/images/gallery/photo-10.png', width: 900, height: 600, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.0', shutter: '1/60s', iso: '1600', whiteBalance: 'Tungsten', date: '2026-10-11 21:44', location: 'Screening', note: '放映机光束里缓慢浮动的灰尘。' },
-  { id: 'f11', no: '11', title: 'Aperture Eclipse', src: '/images/gallery/photo-11.png', width: 840, height: 720, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.0', shutter: '1/125s', iso: '800', whiteBalance: 'Mono', date: '2026-10-03 23:12', location: 'Darkroom', note: '两道环形光的错位重叠。' },
-  { id: 'f12', no: '12', title: 'Train Blur', src: '/images/gallery/photo-12.png', width: 900, height: 600, camera: 'Ricoh GR III', lens: '28mm F2.8', focalLength: '28mm', aperture: 'F4.0', shutter: '1/15s', iso: '1600', whiteBalance: 'Auto', date: '2026-09-25 19:50', location: 'Line 2', note: '晚高峰电车窗外被拉长的灯带。' },
+  { id: 'f01', no: '01', title: 'Concrete Facade', src: '/images/gallery/photo-01.webp', width: 600, height: 900, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.5', shutter: '1/640s', iso: '200', whiteBalance: 'Auto', date: '2026-11-21 12:18', location: 'Street East', note: '灰白色水泥墙与低饱和度门面。' },
+  { id: 'f02', no: '02', title: 'Morning Cup', src: '/images/gallery/photo-02.webp', width: 900, height: 600, camera: 'Sigma fp', lens: '45mm F2.8 DG', focalLength: '45mm', aperture: 'F2.8', shutter: '1/250s', iso: '400', whiteBalance: 'Daylight', date: '2026-11-19 09:42', location: 'Window Ledge', note: '上午九点半的斜光刚好擦过杯沿。' },
+  { id: 'f03', no: '03', title: 'River Bridge', src: '/images/gallery/photo-03.webp', width: 900, height: 600, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F5.6', shutter: '1/160s', iso: '400', whiteBalance: 'Cloudy', date: '2026-11-15 16:55', location: 'Old Wharf', note: '阴天河面上的一道青灰色桥影。' },
+  { id: 'f04', no: '04', title: 'Leaf Shadow', src: '/images/gallery/photo-04.webp', width: 840, height: 720, camera: 'Ricoh GR III', lens: '28mm F2.8', focalLength: '28mm', aperture: 'F4.0', shutter: '1/500s', iso: '100', whiteBalance: 'Auto', date: '2026-11-12 14:20', location: 'Alley Wall', note: '白墙上被风吹散的树叶阴影。' },
+  { id: 'f05', no: '05', title: 'Room Frame', src: '/images/gallery/photo-05.webp', width: 900, height: 600, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.0', shutter: '1/100s', iso: '800', whiteBalance: '3400K', date: '2026-11-08 19:33', location: 'Studio', note: '一盏低瓦数射灯打在墙面小框上。' },
+  { id: 'f06', no: '06', title: 'Stairwell Shaft', src: '/images/gallery/photo-06.webp', width: 600, height: 900, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.8', shutter: '1/200s', iso: '1600', whiteBalance: 'Mono', date: '2026-11-04 17:10', location: 'West Stair', note: '黑白模式下的楼梯切面光。' },
+  { id: 'f07', no: '07', title: 'Fog Horizon', src: '/images/gallery/photo-07.webp', width: 900, height: 600, camera: 'Ricoh GR III', lens: '28mm F2.8', focalLength: '28mm', aperture: 'F5.6', shutter: '1/320s', iso: '200', whiteBalance: 'Auto', date: '2026-10-29 06:15', location: 'Harbor', note: '清晨大雾里海与天的边界几乎消失。' },
+  { id: 'f08', no: '08', title: 'Rain Glow', src: '/images/gallery/photo-08.webp', width: 800, height: 600, camera: 'Sigma fp', lens: '45mm F2.8 DG', focalLength: '45mm', aperture: 'F2.8', shutter: '1/50s', iso: '3200', whiteBalance: 'Auto', date: '2026-10-22 22:08', location: 'Overpass', note: '雨后高架桥下的冷暖散景。' },
+  { id: 'f09', no: '09', title: 'Sky Slit', src: '/images/gallery/photo-09.webp', width: 600, height: 900, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F4.0', shutter: '1/400s', iso: '100', whiteBalance: 'Auto', date: '2026-10-18 11:02', location: 'District B', note: '两栋楼之间挤出的一道天空。' },
+  { id: 'f10', no: '10', title: 'Projector Beam', src: '/images/gallery/photo-10.webp', width: 900, height: 600, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.0', shutter: '1/60s', iso: '1600', whiteBalance: 'Tungsten', date: '2026-10-11 21:44', location: 'Screening', note: '放映机光束里缓慢浮动的灰尘。' },
+  { id: 'f11', no: '11', title: 'Aperture Eclipse', src: '/images/gallery/photo-11.webp', width: 840, height: 720, camera: 'Sigma fp', lens: '50mm F2 DG', focalLength: '50mm', aperture: 'F2.0', shutter: '1/125s', iso: '800', whiteBalance: 'Mono', date: '2026-10-03 23:12', location: 'Darkroom', note: '两道环形光的错位重叠。' },
+  { id: 'f12', no: '12', title: 'Train Blur', src: '/images/gallery/photo-12.webp', width: 900, height: 600, camera: 'Ricoh GR III', lens: '28mm F2.8', focalLength: '28mm', aperture: 'F4.0', shutter: '1/15s', iso: '1600', whiteBalance: 'Auto', date: '2026-09-25 19:50', location: 'Line 2', note: '晚高峰电车窗外被拉长的灯带。' },
 ];
 
 export const GALLERY_WORKS = FRAME_PHOTOS.slice(0, 6).map((p) => ({

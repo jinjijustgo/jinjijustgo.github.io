@@ -15,7 +15,7 @@ export function initCrtCanvas(): WebGLLayer | null {
   const canvas = document.querySelector<HTMLCanvasElement>('[data-crt-canvas]');
   if (!canvas) return null;
 
-  const layer = new WebGLLayer(canvas, false).init();
+  const layer = new WebGLLayer(canvas, false, { maxDpr: 1.0, maxPixels: 1_100_000 }).init();
   const bezel = createCrtBezelEffect(canvas, () => {
     document.documentElement.removeAttribute('data-scanlines-pending');
   });

@@ -82,14 +82,15 @@ export function createCrtBezelEffect(element: HTMLElement, onFirstPaint?: () => 
   return {
     element,
     order: 100,
+    targetFps: 18,
     get animated() {
       return !motionPreference.isReduced();
     },
     update(_rect, elapsed) {
       const target = crtMood.get();
-      uniforms.uScanMin.value += (target.scanMin - uniforms.uScanMin.value) * 0.08;
+      uniforms.uScanMin.value += (target.scanMin - uniforms.uScanMin.value) * 0.22;
       const targetNoise = motionPreference.isReduced() ? 0.0 : target.noise;
-      uniforms.uNoise.value += (targetNoise - uniforms.uNoise.value) * 0.08;
+      uniforms.uNoise.value += (targetNoise - uniforms.uNoise.value) * 0.22;
       uniforms.uTime.value = elapsed;
     },
     render(renderer) {

@@ -28,6 +28,8 @@ function waitPendingMarkers(root: Element, timeoutMs: number): Promise<void> {
 
 function waitImages(root: Element): Promise<void> {
   const imgs = [...root.querySelectorAll('img')].filter((img) => {
+    if (img.closest('[hidden], dialog:not([open])') !== null) return false;
+    if (img.offsetParent === null) return false;
     const rect = img.getBoundingClientRect();
     return img.loading !== 'lazy' || (rect.bottom > 0 && rect.top < window.innerHeight);
   });
@@ -42,8 +44,12 @@ function waitImages(root: Element): Promise<void> {
 export async function pageReady(root: Element | null, timeoutMs = 3800): Promise<void> {
   if (!root) return;
   const raceTimeout = new Promise<void>((resolve) => window.setTimeout(resolve, timeoutMs));
+  const fontsCap = Promise.race([
+    document.fonts.ready,
+    new Promise<void>((resolve) => window.setTimeout(resolve, 300)),
+  ]);
   const work = (async () => {
-    await Promise.all([waitPendingMarkers(root, timeoutMs), document.fonts.ready]);
+    await Promise.all([waitPendingMarkers(root, timeoutMs), fontsCap]);
     await waitImages(root);
     await waitTwoFrames();
   })();

@@ -82,7 +82,7 @@ import { CINEMA_FRAMES, CINEMA_LOGS, CINEMA_PROJECT, CINEMA_STAGES } from '../da
             data-note={frame.note}
           >
             <div class="filmSprocketStrip" aria-hidden="true"></div>
-            <img src={frame.image} alt={frame.title} loading="lazy" />
+            <img src={frame.image} alt={frame.title} loading="lazy" decoding="async" />
             <div class="filmSprocketStrip" aria-hidden="true"></div>
             <div class="filmFrameMeta">
               <span>{frame.code}</span>
@@ -117,7 +117,7 @@ import { CINEMA_FRAMES, CINEMA_LOGS, CINEMA_PROJECT, CINEMA_STAGES } from '../da
                   <p>{para}</p>
                 ))}
               </div>
-              <img src={log.image} alt={log.title} loading="lazy" />
+              <img src={log.image} alt={log.title} loading="lazy" decoding="async" />
             </div>
           </article>
         ))}
@@ -133,7 +133,7 @@ import { CINEMA_FRAMES, CINEMA_LOGS, CINEMA_PROJECT, CINEMA_STAGES } from '../da
     </div>
     <div class="crtModalBody">
       <div class="crtModalImgWrap">
-        <img src={CINEMA_FRAMES[0].image} alt="" data-modal-img />
+        <img src={CINEMA_FRAMES[0].image} alt="" data-modal-img loading="lazy" decoding="async" />
       </div>
       <div class="crtModalMeta">
         <h3 data-modal-title></h3>

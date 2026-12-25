@@ -42,7 +42,7 @@ const nextEssay = ESSAYS[(idx + 1) % ESSAYS.length];
     </header>
 
     <figure class="articleFigure">
-      <img src={essay.cover} alt={essay.title} draggable="false" />
+      <img src={essay.cover} alt={essay.title} draggable="false" decoding="async" />
       <figcaption>{essay.coverCaption}</figcaption>
     </figure>
 

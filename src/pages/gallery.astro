@@ -48,7 +48,7 @@ const groupB = FRAME_PHOTOS.slice(6, 12);
               aria-current={i === 0 ? 'true' : 'false'}
               aria-label={`切换到 ${p.title}`}
             >
-              <img src={p.src} alt={p.title} />
+              <img src={p.src} alt={p.title} decoding="async" />
             </button>
           ))}
         </div>
@@ -70,7 +70,7 @@ const groupB = FRAME_PHOTOS.slice(6, 12);
             data-photo-idx={idx}
             aria-label={`查看相片 ${photo.title}`}
           >
-            <img src={photo.src} alt={photo.title} width={photo.width} height={photo.height} loading="lazy" />
+            <img src={photo.src} alt={photo.title} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
             <div class="frameCardCaption">
               <span>{photo.no}</span>
               <span>{photo.title}</span>
@@ -83,7 +83,7 @@ const groupB = FRAME_PHOTOS.slice(6, 12);
     <!-- 3. Full-bleed Favorite Interlude 01 -->
     {FAVORITE_PHOTOS[0] && (
       <figure class="favoriteInterlude">
-        <img src={FAVORITE_PHOTOS[0].src} alt={FAVORITE_PHOTOS[0].alt} data-favorite-img loading="lazy" />
+        <img src={FAVORITE_PHOTOS[0].src} alt={FAVORITE_PHOTOS[0].alt} data-favorite-img loading="lazy" decoding="async" />
         <figcaption class="favoriteCaption">{FAVORITE_PHOTOS[0].caption}</figcaption>
       </figure>
     )}
@@ -103,7 +103,7 @@ const groupB = FRAME_PHOTOS.slice(6, 12);
             data-photo-idx={idx + 6}
             aria-label={`查看相片 ${photo.title}`}
           >
-            <img src={photo.src} alt={photo.title} width={photo.width} height={photo.height} loading="lazy" />
+            <img src={photo.src} alt={photo.title} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
             <div class="frameCardCaption">
               <span>{photo.no}</span>
               <span>{photo.title}</span>
@@ -116,7 +116,7 @@ const groupB = FRAME_PHOTOS.slice(6, 12);
     <!-- 5. Full-bleed Favorite Interlude 02 -->
     {FAVORITE_PHOTOS[1] && (
       <figure class="favoriteInterlude">
-        <img src={FAVORITE_PHOTOS[1].src} alt={FAVORITE_PHOTOS[1].alt} data-favorite-img loading="lazy" />
+        <img src={FAVORITE_PHOTOS[1].src} alt={FAVORITE_PHOTOS[1].alt} data-favorite-img loading="lazy" decoding="async" />
         <figcaption class="favoriteCaption">{FAVORITE_PHOTOS[1].caption}</figcaption>
       </figure>
     )}
@@ -146,18 +146,18 @@ const groupB = FRAME_PHOTOS.slice(6, 12);
 
           <div class="modalNavThumbs">
             <button type="button" class="modalThumbSwitch" data-modal-prev aria-label="上一张">
-              <img src={FRAME_PHOTOS[0].src} alt="" />
+              <img src={FRAME_PHOTOS[0].src} alt="" loading="lazy" decoding="async" />
               <span>← Prev</span>
             </button>
             <button type="button" class="modalThumbSwitch" data-modal-next aria-label="下一张">
-              <img src={FRAME_PHOTOS[1].src} alt="" />
+              <img src={FRAME_PHOTOS[1].src} alt="" loading="lazy" decoding="async" />
               <span>Next →</span>
             </button>
           </div>
         </aside>
 
         <div class="modalStagePane" data-modal-stage>
-          <img class="modalStageImg" src={FRAME_PHOTOS[0].src} alt="" data-modal-img />
+          <img class="modalStageImg" src={FRAME_PHOTOS[0].src} alt="" data-modal-img loading="lazy" decoding="async" />
         </div>
       </div>
 

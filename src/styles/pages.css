@@ -147,12 +147,10 @@
   pointer-events: auto;
   opacity: 0;
   will-change: opacity, transform;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 
 .stageFrameCard.cardArtifact {
-  background: rgba(242, 237, 227, 0.88);
+  background: rgba(242, 237, 227, 0.94);
   border: 1px solid rgba(20, 20, 20, 0.36);
   color: #141414;
 }
@@ -169,25 +167,25 @@
 }
 
 .stageFrameCard.cardFrame {
-  background: rgba(20, 48, 78, 0.84);
+  background: rgba(20, 48, 78, 0.92);
   border: 1px solid rgba(195, 222, 255, 0.36);
   color: #f4f7fb;
 }
 
 .stageFrameCard.cardWriting {
-  background: rgba(14, 28, 74, 0.86);
+  background: rgba(14, 28, 74, 0.93);
   border: 1px solid rgba(210, 225, 255, 0.34);
   color: #f4f7fb;
 }
 
 .stageFrameCard.cardCinema {
-  background: rgba(8, 12, 34, 0.86);
+  background: rgba(8, 12, 34, 0.93);
   border: 1px solid rgba(200, 214, 255, 0.28);
   color: #f4f7fb;
 }
 
 .stageFrameCard.cardSignal {
-  background: rgba(5, 6, 14, 0.86);
+  background: rgba(5, 6, 14, 0.93);
   border: 1px solid rgba(255, 255, 255, 0.26);
   color: #f4f7fb;
 }
@@ -349,22 +347,20 @@
 
 .subpageHeader.framedHeader {
   padding: 26px 30px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 
 .subpageHeader.artifactHeader {
-  background: rgba(246, 242, 234, 0.9);
+  background: rgba(246, 242, 234, 0.95);
   border: 1px solid rgba(20, 20, 20, 0.3);
 }
 
 .subpageHeader.indigoHeader {
-  background: rgba(12, 25, 68, 0.84);
+  background: rgba(12, 25, 68, 0.92);
   border: 1px solid rgba(210, 226, 255, 0.3);
 }
 
 .subpageHeader.cinemaHeader {
-  background: rgba(7, 11, 32, 0.86);
+  background: rgba(7, 11, 32, 0.93);
   border: 1px solid rgba(200, 215, 255, 0.26);
 }
 
@@ -467,7 +463,7 @@
   pointer-events: none;
   background-image:
     linear-gradient(180deg, rgba(16, 42, 82, 0.55) 0%, rgba(16, 42, 82, 0.42) 48%, rgba(28, 62, 18, 0.62) 100%),
-    url('/images/bliss.jpg');
+    url('/images/bliss.webp');
   background-size: cover;
   background-position: center;
   will-change: transform;
@@ -629,7 +625,7 @@
   pointer-events: none;
   background-image:
     linear-gradient(180deg, rgba(234, 227, 213, 0.84) 0%, rgba(234, 227, 213, 0.92) 55%, rgba(234, 227, 213, 0.96) 100%),
-    url('/images/warhol-artifact.png');
+    url('/images/warhol-artifact.webp');
   background-size: cover;
   background-position: center;
   will-change: transform;
@@ -647,9 +643,7 @@
   flex-direction: column;
   padding: 24px 26px;
   border: 1px solid rgba(20, 20, 20, 0.28);
-  background: rgba(246, 242, 234, 0.9);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(246, 242, 234, 0.96);
 }
 
 .artifactCardTop {
@@ -745,9 +739,7 @@
 /* Framed Live Bench */
 .artifactBenchBox {
   border: 1px solid rgba(20, 20, 20, 0.3);
-  background: rgba(248, 245, 239, 0.94);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(248, 245, 239, 0.97);
 }
 
 .artifactBenchTabStrip {
@@ -980,9 +972,8 @@
   display: flex;
   gap: 8px;
   padding: 6px;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(14, 18, 26, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .pickupThumbBtn {
@@ -1122,10 +1113,8 @@
   font-size: 11px;
   letter-spacing: 0.06em;
   color: var(--white);
-  background: rgba(12, 28, 48, 0.82);
+  background: rgba(12, 28, 48, 0.9);
   border: 1px solid rgba(200, 224, 252, 0.42);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
   pointer-events: none;
 }
 
@@ -1385,9 +1374,7 @@
 
 .writingIndexBox {
   border: 1px solid rgba(210, 226, 255, 0.32);
-  background: rgba(12, 25, 68, 0.86);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(12, 25, 68, 0.93);
 }
 
 .writingIndexBox > li + li {

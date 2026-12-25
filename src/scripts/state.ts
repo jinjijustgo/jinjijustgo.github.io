@@ -112,6 +112,7 @@ export const scrollLock = {
 let logoutHandler: (() => void) | null = null;
 export const gateControl = {
   LOGIN_KEY: 'bruce_login',
+  active: atom<boolean>(false),
   setLogoutHandler(fn: () => void) {
     logoutHandler = fn;
   },

@@ -41,6 +41,8 @@ void main() {
 }
 `;
 
+const RT_SCALE = 0.75;
+
 export function createNoiseDissolvePass(noiseSize = 160) {
   const rt = new THREE.WebGLRenderTarget(1, 1, {
     type: THREE.UnsignedByteType,
@@ -65,8 +67,42 @@ export function createNoiseDissolvePass(noiseSize = 160) {
     depthWrite: false,
   });
   const quad = new FullScreenQuad(material);
+  const warmupScene = new THREE.Scene();
+  const warmupCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  const ensureSize = (renderer: THREE.WebGLRenderer, width: number, height: number) => {
+    const dpr = renderer.getPixelRatio();
+    const tw = Math.max(1, Math.round(width * dpr * RT_SCALE));
+    const th = Math.max(1, Math.round(height * dpr * RT_SCALE));
+    if (rt.width !== tw || rt.height !== th) {
+      rt.setSize(tw, th);
+    }
+  };
 
   return {
+    warmup(
+      renderer: THREE.WebGLRenderer,
+      width: number,
+      height: number,
+      drawWarmup?: () => void,
+    ) {
+      ensureSize(renderer, width, height);
+      const prevRT = renderer.getRenderTarget();
+      const prevScissor = renderer.getScissorTest();
+      renderer.setScissorTest(false);
+      renderer.setRenderTarget(rt);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      drawWarmup?.();
+      uniforms.uResolution.value.set(width, height);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+      warmupScene.add(mesh);
+      renderer.compile(warmupScene, warmupCam);
+      warmupScene.remove(mesh);
+      mesh.geometry.dispose();
+      renderer.setRenderTarget(prevRT);
+      renderer.setScissorTest(prevScissor);
+    },
     render(
       renderer: THREE.WebGLRenderer,
       width: number,
@@ -80,12 +116,7 @@ export function createNoiseDissolvePass(noiseSize = 160) {
         drawScene();
         return;
       }
-      const dpr = renderer.getPixelRatio();
-      const tw = Math.max(1, Math.round(width * dpr));
-      const th = Math.max(1, Math.round(height * dpr));
-      if (rt.width !== tw || rt.height !== th) {
-        rt.setSize(tw, th);
-      }
+      ensureSize(renderer, width, height);
 
       const prevRT = renderer.getRenderTarget();
       const prevScissor = renderer.getScissorTest();

@@ -1,15 +1,10 @@
 ---
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/noto-sans-sc/400.css';
-import '@fontsource/noto-sans-sc/500.css';
-import '@fontsource/noto-sans-sc/700.css';
-import '@fontsource/noto-serif-sc/400.css';
-import '@fontsource/noto-serif-sc/700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/tokens.css';
 import '../styles/shell.css';
 import '../styles/pages.css';
@@ -56,6 +51,7 @@ function isCurrentRoute(href: string, current: string) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content="我是 Bruce jinji 尽己，梦想做一名 Flâneur，欢迎来到我的精神自留地。" />
+    <link rel="preload" as="image" type="image/webp" href="/images/bliss.webp" fetchpriority="high" />
     <style>
       html[data-scanlines-pending] [data-page-content],
       html[data-page-pending] [data-page-content] {
@@ -71,7 +67,7 @@ function isCurrentRoute(href: string, current: string) {
         setTimeout(function () {
           root.removeAttribute('data-scanlines-pending');
           root.removeAttribute('data-page-pending');
-        }, 3500);
+        }, 1200);
         try {
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('motion-preference') === 'reduce') {
             root.setAttribute('data-motion-reduced', '');

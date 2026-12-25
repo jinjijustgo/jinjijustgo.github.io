@@ -165,7 +165,7 @@ export function mountFrameGallery(): () => void {
     let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({ canvas: pickupCanvas, alpha: true, antialias: false });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     } catch {
       renderer = null;
     }
@@ -286,7 +286,10 @@ export function mountFrameGallery(): () => void {
       const resetAuto = () => {
         clearInterval(pickupTimer);
         if (!motionPreference.isReduced() && pickups.length > 1) {
-          pickupTimer = window.setInterval(() => switchPickup(pickupIndex + 1), 6000);
+          pickupTimer = window.setInterval(() => {
+            if (document.hidden) return;
+            switchPickup(pickupIndex + 1);
+          }, 6000);
         }
       };
 
@@ -455,7 +458,7 @@ export function mountFrameGallery(): () => void {
     let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({ canvas: curtainCanvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
     } catch {
       onPeak();
@@ -675,6 +678,7 @@ export function mountFrameGallery(): () => void {
       }
     };
 
+    let initializedLayout = false;
     const tick = () => {
       const now = performance.now();
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -686,14 +690,25 @@ export function mountFrameGallery(): () => void {
         velX *= friction;
         velY *= friction;
       }
+      if (
+        initializedLayout &&
+        !dragging &&
+        Math.abs(targetX - curX) < 0.05 &&
+        Math.abs(targetY - curY) < 0.05 &&
+        Math.hypot(velX, velY) < 0.05
+      ) {
+        return;
+      }
       const ease = 1 - Math.pow(1 - 0.14, dt * 60);
       curX += (targetX - curX) * ease;
       curY += (targetY - curY) * ease;
       layout();
+      initializedLayout = true;
     };
 
     gsap.ticker.add(tick);
     layout();
+    initializedLayout = true;
 
     const onDown = (e: PointerEvent) => {
       dragging = true;
