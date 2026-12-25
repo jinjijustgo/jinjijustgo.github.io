@@ -4,6 +4,7 @@ import { initLoginGate } from './login-gate';
 import { initMenuController } from './menu';
 import { initSwupRouter } from './swup-router';
 import { pageReady } from './page-ready';
+import { initSmoothWheel } from './smooth-wheel';
 
 let activeCleanup: (() => void) | null = null;
 
@@ -104,6 +105,12 @@ async function mountCurrentPage() {
     } else if (pageId === 'gallery') {
       const mod = await import('./gallery-frame');
       pageCleanup = mod.mountFrameGallery();
+    } else if (pageId === 'guestbook') {
+      const mod = await import('./guestbook-form');
+      pageCleanup = mod.mountGuestbookPage();
+    } else if (pageId === 'contact') {
+      const mod = await import('./contact-form');
+      pageCleanup = mod.mountContactPage();
     }
   } catch (err) {
     console.warn('[boot] page module load failed', err);
@@ -122,6 +129,7 @@ async function bootstrap() {
 
   initCrtCanvas();
   initLoginGate();
+  initSmoothWheel();
 
   const menu = initMenuController();
   initSwupRouter({

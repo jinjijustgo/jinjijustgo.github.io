@@ -29,8 +29,23 @@ import Shell from '../layouts/Shell.astro';
         </div>
 
         <div class="blissCounterRow" data-counter-fade>
-          <div class="counterBlock">
-            <p>欢迎来到 Bruce jinji 尽己的精神自留地。</p>
+          <div class="counterBlock" data-access-counter data-state="loading">
+            <div data-counter>
+              <p>
+                你是第
+                <span class="counterDigitsRow" data-count>
+                  <span class="counterDigit">0</span>
+                  <span class="counterDigit">0</span>
+                  <span class="counterDigit">0</span>
+                  <span class="counterDigit">0</span>
+                  <span class="counterDigit">0</span>
+                  <span class="counterDigit">1</span>
+                </span>
+                位来访的朋友 · <a class="counterLink" href="/guestbook/">留个脚印</a>
+              </p>
+              <p data-kiriban hidden>命中特殊编号。</p>
+            </div>
+            <p data-counter-fallback hidden>欢迎来到 Bruce jinji 尽己的精神自留地。</p>
           </div>
         </div>
       </div>

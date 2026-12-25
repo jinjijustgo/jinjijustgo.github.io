@@ -77,12 +77,9 @@ export const SITE = {
   cnName: '尽己',
   fullTitle: 'Bruce jinji 尽己',
   email: '',
+  xHandle: '@brucejinji711',
+  xUrl: 'https://x.com/brucejinji711',
   location: 'CHINA / CST +08:00',
-  socials: [
-    { label: 'GitHub', value: 'github.com/brucejinji' },
-    { label: 'X / Twitter', value: '@brucejinji' },
-    { label: 'Douban / Film', value: '尽己的片场笔记' },
-  ],
 };
 
 export const MENU_ROUTES = [

@@ -8,9 +8,10 @@ import {
   addStudioLights,
   buildChromeWaveSurface,
   createChromeMaterial,
-  updateChromeWave,
+  createChromeWaveMaterial,
 } from './webgl/chrome-material';
 import { crtMood, getScroller, motionPreference, pendingHomeHash, setChannelBadge } from './state';
+import { fetchVisitorCount } from '../lib/supabase-public';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -232,7 +233,7 @@ function sampleStage(p: number) {
 export function mountHomePage(): () => void {
   const canvas = document.querySelector<HTMLCanvasElement>('[data-home-canvas]');
   const scroller = getScroller();
-  const pageContent = document.querySelector<HTMLElement>('[data-page-content]');
+  const canvasWrap = canvas?.parentElement ?? null;
   if (!canvas || !scroller) return () => {};
 
   const counterWrap = document.querySelector<HTMLElement>('[data-counter-fade]');
@@ -244,6 +245,40 @@ export function mountHomePage(): () => void {
     cinema: document.querySelector<HTMLElement>('[data-copy-cinema]'),
     signal: document.querySelector<HTMLElement>('[data-copy-signal]'),
   };
+
+  // Load visitor counter (Supabase on GitHub Pages, or localStorage fallback starting from 1)
+  const counterEl = document.querySelector<HTMLElement>('[data-access-counter]');
+  const loadCounter = async () => {
+    if (!counterEl) return;
+    let shouldIncrement = false;
+    try {
+      if (sessionStorage.getItem('bruce_visited_v3') === null) {
+        sessionStorage.setItem('bruce_visited_v3', '1');
+        shouldIncrement = true;
+      }
+    } catch {}
+    const data = await fetchVisitorCount(shouldIncrement).catch(() => null);
+    if (!data || typeof data.count !== 'number') {
+      counterEl.dataset.state = 'error';
+      return;
+    }
+    const displayCount = Math.max(1, data.count);
+    const digitsWrap = counterEl.querySelector<HTMLElement>('[data-count]');
+    if (digitsWrap) {
+      digitsWrap.replaceChildren(
+        ...[...String(displayCount).padStart(6, '0')].map((ch) => {
+          const span = document.createElement('span');
+          span.className = 'counterDigit';
+          span.textContent = ch;
+          return span;
+        }),
+      );
+    }
+    const kb = counterEl.querySelector<HTMLElement>('[data-kiriban]');
+    if (kb) kb.hidden = !data.kiriban;
+    counterEl.dataset.state = 'ready';
+  };
+  void loadCounter();
 
   const state = {
     introOut: 0,
@@ -267,6 +302,7 @@ export function mountHomePage(): () => void {
   const layer = new WebGLLayer(canvas, true).init();
   const dissolve = createNoiseDissolvePass(150);
   const chrome = createChromeMaterial(1.7, true);
+  const waveChrome = createChromeWaveMaterial(1.7, true);
   const deltaClock = createDeltaClock();
   const texLoader = new THREE.TextureLoader();
 
@@ -383,7 +419,7 @@ export function mountHomePage(): () => void {
   const waveCam = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
   waveCam.position.set(0, -1.65, 6.4);
   waveCam.lookAt(0, -0.3, 0);
-  const waveMesh = buildChromeWaveSurface(chrome.material);
+  const waveMesh = buildChromeWaveSurface(waveChrome.material);
   waveMesh.rotation.x = -0.36;
   waveMesh.position.y = -0.85;
   waveScene.add(waveMesh);
@@ -458,54 +494,95 @@ export function mountHomePage(): () => void {
 
   // Mouse parallax
   const mouse = { x: 0, y: 0 };
+  let prevMouseX = 0;
+  let prevMouseY = 0;
+  let lastAspect = 0;
   const qx = gsap.quickTo(mouse, 'x', { duration: 0.8, ease: 'power3.out' });
   const qy = gsap.quickTo(mouse, 'y', { duration: 0.8, ease: 'power3.out' });
   const onPointerMove = (e: PointerEvent) => {
     qx((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1);
     qy((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
+    layer.schedule();
   };
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+  // Scroll damping state for silky transitions
+  let targetOverall = 0;
+  let renderedOverall = 0;
+  let damperActive = false;
+
+  const isVisible = () => {
+    const visBliss = state.introOut < 0.99 || state.tail > 0.01;
+    const visArtifact = fadeState(state.enter.artifact, state.enter.frame).vanish < 0.99;
+    const visFrame = fadeState(state.enter.frame, state.enter.writing).vanish < 0.99;
+    const visWriting = fadeState(state.enter.writing, state.enter.cinema).vanish < 0.99;
+    const visCinema = fadeState(state.enter.cinema, state.enter.signal).vanish < 0.99;
+    const visSignal = fadeState(state.enter.signal, state.enter.tail).vanish < 0.99;
+    return { visBliss, visArtifact, visFrame, visWriting, visCinema, visSignal };
+  };
 
   const effect = {
     element: canvas,
     order: 1,
     get animated() {
-      return !motionPreference.isReduced();
+      if (motionPreference.isReduced()) return false;
+      const v = isVisible();
+      const mouseDirty = Math.abs(mouse.x - prevMouseX) + Math.abs(mouse.y - prevMouseY) > 0.00015;
+      return v.visBliss || v.visFrame || v.visWriting || v.visCinema || v.visSignal || mouseDirty || damperActive;
     },
     update(rect: DOMRect, elapsed: number) {
       const dt = deltaClock(elapsed);
       const aspect = Math.max(0.1, rect.width / Math.max(1, rect.height));
-      frameCam.aspect = aspect;
-      frameCam.updateProjectionMatrix();
-      waveCam.aspect = aspect;
-      waveCam.updateProjectionMatrix();
-      cinemaCam.aspect = aspect;
-      cinemaCam.updateProjectionMatrix();
-      envCam.aspect = aspect;
-      envCam.updateProjectionMatrix();
+      if (Math.abs(aspect - lastAspect) > 1e-4) {
+        lastAspect = aspect;
+        frameCam.aspect = aspect;
+        frameCam.updateProjectionMatrix();
+        waveCam.aspect = aspect;
+        waveCam.updateProjectionMatrix();
+        cinemaCam.aspect = aspect;
+        cinemaCam.updateProjectionMatrix();
+        envCam.aspect = aspect;
+        envCam.updateProjectionMatrix();
+      }
 
-      blissUniforms.uResolution.value.set(rect.width, rect.height);
-      blissUniforms.uMouse.value.set(mouse.x, mouse.y);
-      blissUniforms.uTime.value = elapsed;
+      prevMouseX = mouse.x;
+      prevMouseY = mouse.y;
 
-      warholUniforms.uResolution.value.set(rect.width, rect.height);
-      warholUniforms.uMouse.value.set(mouse.x, mouse.y);
+      const v = isVisible();
+      if (v.visBliss) {
+        blissUniforms.uResolution.value.set(rect.width, rect.height);
+        blissUniforms.uMouse.value.set(mouse.x, mouse.y);
+        blissUniforms.uTime.value = elapsed;
+      }
+
+      if (v.visArtifact) {
+        warholUniforms.uResolution.value.set(rect.width, rect.height);
+        warholUniforms.uMouse.value.set(mouse.x, mouse.y);
+      }
 
       if (!motionPreference.isReduced()) {
-        frameMeshes.forEach((m, idx) => {
-          m.rotation.y += dt * 0.12 * (idx % 2 === 0 ? 1 : -1);
-          m.position.y += Math.sin(elapsed * 0.7 + idx) * 0.0009;
-        });
-        updateChromeWave(waveMesh, elapsed);
-        cinemaGroup.rotation.z = elapsed * 0.18;
-        ring2.rotation.y = elapsed * 0.3;
-        dust.rotation.y = elapsed * 0.02;
-        for (const e of envelopes) {
-          e.obj.position.y -= e.speed * dt;
-          e.obj.rotateOnAxis(e.axis, e.spin * dt);
-          if (e.obj.position.y < -5.8) {
-            e.obj.position.y = 5.8;
-            e.obj.position.x = (Math.random() - 0.5) * 11;
+        if (v.visFrame) {
+          frameMeshes.forEach((m, idx) => {
+            m.rotation.y += dt * 0.12 * (idx % 2 === 0 ? 1 : -1);
+            m.position.y += Math.sin(elapsed * 0.7 + idx) * 0.0009;
+          });
+        }
+        if (v.visWriting) {
+          waveChrome.setTime(elapsed);
+        }
+        if (v.visCinema) {
+          cinemaGroup.rotation.z = elapsed * 0.18;
+          ring2.rotation.y = elapsed * 0.3;
+        }
+        if (v.visSignal) {
+          dust.rotation.y = elapsed * 0.02;
+          for (const e of envelopes) {
+            e.obj.position.y -= e.speed * dt;
+            e.obj.rotateOnAxis(e.axis, e.spin * dt);
+            if (e.obj.position.y < -5.8) {
+              e.obj.position.y = 5.8;
+              e.obj.position.x = (Math.random() - 0.5) * 11;
+            }
           }
         }
       }
@@ -579,18 +656,33 @@ export function mountHomePage(): () => void {
       frameTextures.forEach((t) => t.dispose());
       frameMats.forEach((m) => m.dispose());
       chrome.dispose();
+      waveChrome.dispose();
     },
   };
 
   layer.add(effect);
   void layer.start().catch(() => {});
 
+  const lastOp = new WeakMap<HTMLElement, number>();
   const applyFade = (el: HTMLElement | null, opacity: number, yOffset = 10) => {
     if (!el) return;
-    el.style.opacity = opacity.toFixed(3);
-    el.style.transform = `translate3d(0, ${((1 - opacity) * yOffset).toFixed(1)}px, 0)`;
-    el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
+    const q = Math.round(opacity * 1000) / 1000;
+    if (lastOp.get(el) === q) return;
+    lastOp.set(el, q);
+    if (q <= 0.001) {
+      el.style.opacity = '0';
+      el.style.visibility = 'hidden';
+      el.style.pointerEvents = 'none';
+      return;
+    }
+    el.style.visibility = 'visible';
+    el.style.opacity = String(q);
+    el.style.transform = q >= 0.999 ? 'translate3d(0, 0px, 0)' : `translate3d(0, ${((1 - q) * yOffset).toFixed(1)}px, 0)`;
+    el.style.pointerEvents = q > 0.25 ? 'auto' : 'none';
   };
+
+  let lastBgCss = '';
+  let lastBadgeIndex = '';
 
   const syncAtmosphere = () => {
     const p = state.overall;
@@ -615,12 +707,50 @@ export function mountHomePage(): () => void {
     applyFade(copyNodes.signal, envelopeOpacity(p, 0.80, 0.845, 0.925, 0.965));
 
     const s = sampleStage(p);
-    if (pageContent) {
-      pageContent.style.setProperty('--page-bg', s.bgCss);
+    if (canvasWrap && s.bgCss !== lastBgCss) {
+      lastBgCss = s.bgCss;
+      canvasWrap.style.backgroundColor = s.bgCss;
     }
     crtMood.set({ scanMin: s.scanMin, noise: s.noise });
-    setChannelBadge(s.index, s.label, s.swatch);
+    if (s.index !== lastBadgeIndex) {
+      lastBadgeIndex = s.index;
+      setChannelBadge(s.index, s.label, s.swatch);
+    }
     layer.schedule();
+  };
+
+  let lastDamperMs = performance.now();
+  const dampTick = () => {
+    const now = performance.now();
+    const dt = Math.min((now - lastDamperMs) / 1000, 0.05);
+    lastDamperMs = now;
+    const diff = targetOverall - renderedOverall;
+    if (motionPreference.isReduced() || Math.abs(diff) > 0.45 || Math.abs(diff) <= 0.00015) {
+      renderedOverall = targetOverall;
+      state.overall = renderedOverall;
+      syncAtmosphere();
+      damperActive = false;
+      gsap.ticker.remove(dampTick);
+      return;
+    }
+    const alpha = 1 - Math.exp(-18 * dt);
+    renderedOverall += diff * alpha;
+    state.overall = renderedOverall;
+    syncAtmosphere();
+  };
+
+  const scheduleDamper = () => {
+    if (motionPreference.isReduced() || Math.abs(targetOverall - renderedOverall) > 0.45) {
+      renderedOverall = targetOverall;
+      state.overall = renderedOverall;
+      syncAtmosphere();
+      return;
+    }
+    if (!damperActive) {
+      damperActive = true;
+      lastDamperMs = performance.now();
+      gsap.ticker.add(dampTick);
+    }
   };
 
   const triggers: ScrollTrigger[] = [];
@@ -630,8 +760,8 @@ export function mountHomePage(): () => void {
       start: 0,
       end: () => Math.max(1, ScrollTrigger.maxScroll(scroller)),
       onUpdate: (self) => {
-        state.overall = self.progress;
-        syncAtmosphere();
+        targetOverall = self.progress;
+        scheduleDamper();
       },
     }),
   );
@@ -645,7 +775,13 @@ export function mountHomePage(): () => void {
         end: () => Math.max(10, ScrollTrigger.maxScroll(scroller) - 2),
         onLeave: (self) => {
           self.scroll(0);
+          targetOverall = 0;
+          renderedOverall = 0;
           state.overall = 0;
+          if (damperActive) {
+            damperActive = false;
+            gsap.ticker.remove(dampTick);
+          }
           syncAtmosphere();
         },
       }),
@@ -658,7 +794,13 @@ export function mountHomePage(): () => void {
     const max = Math.max(1, ScrollTrigger.maxScroll(scroller));
     const targetP = SECTION_PROGRESS[rawHash];
     scroller.scrollTo({ top: Math.round(max * targetP), behavior: 'instant' as ScrollBehavior });
+    targetOverall = targetP;
+    renderedOverall = targetP;
     state.overall = targetP;
+    if (damperActive) {
+      damperActive = false;
+      gsap.ticker.remove(dampTick);
+    }
     syncAtmosphere();
   };
 
@@ -678,6 +820,11 @@ export function mountHomePage(): () => void {
   window.addEventListener('hashchange', onHashChange);
 
   return () => {
+    if (damperActive) {
+      damperActive = false;
+      gsap.ticker.remove(dampTick);
+    }
+    if (canvasWrap) canvasWrap.style.backgroundColor = '';
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('hashchange', onHashChange);
     triggers.forEach((t) => t.kill());

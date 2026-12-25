@@ -76,38 +76,73 @@ export function addStudioLights(scene: THREE.Scene) {
 }
 
 /**
+ * GPU vertex-shader liquid-mercury chrome wave material.
+ * Computes exact 4-wave displacement and analytic partial-derivative normals
+ * directly on the GPU — zero per-frame CPU vertex/normal loops.
+ */
+export function createChromeWaveMaterial(intensity = 1.65, doubleSide = true) {
+  const base = createChromeMaterial(intensity, doubleSide);
+  const waveUniforms = { uWaveTime: { value: 0 } };
+
+  base.material.onBeforeCompile = (shader) => {
+    shader.uniforms.uWaveTime = waveUniforms.uWaveTime;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uWaveTime;
+vec3 evalWaveHeightAndGrad(vec2 p, float t) {
+  float a1 = p.x * 0.95 + t * 0.72;
+  float a2 = p.y * 1.15 - t * 0.54;
+  float a3 = (p.x * 0.65 + p.y * 0.85) + t * 0.9;
+  float r = sqrt(p.x * p.x + p.y * p.y + 1e-6);
+  float a4 = r * 1.1 - t * 0.48;
+
+  float z = sin(a1) * 0.36 + cos(a2) * 0.28 + sin(a3) * 0.16 + cos(a4) * 0.14;
+  float dzdx = cos(a1) * (0.36 * 0.95) + cos(a3) * (0.16 * 0.65) - sin(a4) * (0.14 * 1.1 * p.x / r);
+  float dzdy = -sin(a2) * (0.28 * 1.15) + cos(a3) * (0.16 * 0.85) - sin(a4) * (0.14 * 1.1 * p.y / r);
+  return vec3(z, dzdx, dzdy);
+}`,
+      )
+      .replace(
+        '#include <beginnormal_vertex>',
+        `vec3 _wg = evalWaveHeightAndGrad(position.xy, uWaveTime);
+vec3 objectNormal = normalize(vec3(-_wg.y, -_wg.z, 1.0));
+#ifdef USE_TANGENT
+  vec3 objectTangent = vec3(tangent.xyz);
+#endif`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `vec3 transformed = vec3(position.x, position.y, _wg.x);
+#ifdef USE_ALPHAHASH
+  vPosition = vec3(position);
+#endif`,
+      );
+  };
+  base.material.customProgramCacheKey = () => 'chrome-liquid-wave-v1';
+
+  return {
+    material: base.material,
+    envMap: base.envMap,
+    setTime(time: number) {
+      waveUniforms.uWaveTime.value = time;
+    },
+    dispose() {
+      base.dispose();
+    },
+  };
+}
+
+/**
  * Silky liquid-mercury chrome wave surface (replaces rough procedural bust).
- * High-subdivision parametric ribbon with multi-octave undulating normals.
+ * High-subdivision parametric ribbon animated on the GPU via createChromeWaveMaterial.
  */
 export function buildChromeWaveSurface(material: THREE.Material) {
   const geo = new THREE.PlaneGeometry(6.8, 4.2, 96, 60);
-  const pos = geo.attributes.position as THREE.BufferAttribute;
-  const baseX = new Float32Array(pos.count);
-  const baseY = new Float32Array(pos.count);
-  for (let i = 0; i < pos.count; i++) {
-    baseX[i] = pos.getX(i);
-    baseY[i] = pos.getY(i);
-  }
-  const mesh = new THREE.Mesh(geo, material);
-  mesh.userData = { baseX, baseY };
-  updateChromeWave(mesh, 0);
-  return mesh;
+  return new THREE.Mesh(geo, material);
 }
 
-export function updateChromeWave(mesh: THREE.Mesh, time: number) {
-  const geo = mesh.geometry as THREE.BufferGeometry;
-  const pos = geo.attributes.position as THREE.BufferAttribute;
-  const { baseX, baseY } = mesh.userData as { baseX: Float32Array; baseY: Float32Array };
-  for (let i = 0; i < pos.count; i++) {
-    const x = baseX[i];
-    const y = baseY[i];
-    const z =
-      Math.sin(x * 0.95 + time * 0.72) * 0.36 +
-      Math.cos(y * 1.15 - time * 0.54) * 0.28 +
-      Math.sin((x * 0.65 + y * 0.85) + time * 0.9) * 0.16 +
-      Math.cos(Math.hypot(x, y) * 1.1 - time * 0.48) * 0.14;
-    pos.setZ(i, z);
-  }
-  pos.needsUpdate = true;
-  geo.computeVertexNormals();
+export function updateChromeWave(_mesh: THREE.Mesh, _time: number) {
+  // Handled on GPU by createChromeWaveMaterial().setTime(time)
 }

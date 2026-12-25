@@ -1,6 +1,5 @@
 ---
 import Shell from '../layouts/Shell.astro';
-import { SITE } from '../data/content';
 ---
 
 <Shell
@@ -23,16 +22,41 @@ import { SITE } from '../data/content';
         <p class="subpageTitleCn">留言板</p>
       </div>
       <p class="subpageLead">
-        留言功能由邮件联系代替。
+        写下你的称呼与想说的话，发送后会直接留在页面下方。
       </p>
     </header>
 
-    <section aria-label="通过邮件留言">
-      {SITE.email ? (
-        <a class="signalUnderlineLink" href={`mailto:${SITE.email}`}>给我留一封信 →</a>
-      ) : (
-        <p>邮箱地址暂未配置。</p>
-      )}
+    <form class="framelessForm" data-guestbook-form novalidate>
+      <div class="formField">
+        <label class="formLabel" for="gb-name">
+          <span>署名</span>
+          <span>Optional · Max 24</span>
+        </label>
+        <input id="gb-name" name="name" class="underlineInput" type="text" maxlength="24" placeholder="无名旅人" />
+      </div>
+      <div class="formField">
+        <label class="formLabel" for="gb-message">
+          <span>留言内容</span>
+          <span>Required</span>
+        </label>
+        <textarea
+          id="gb-message"
+          name="message"
+          class="underlineTextarea"
+          maxlength="300"
+          placeholder="留下一句话..."
+        ></textarea>
+      </div>
+      <p class="statusAlert" data-guestbook-status role="alert" hidden></p>
+      <div class="formActionsRow">
+        <button type="submit" class="editorialSubmitBtn">发送留言</button>
+      </div>
+    </form>
+
+    <section class="guestbookList" data-guestbook-list aria-label="历史留言">
+      <p class="guestbookEmpty" data-guestbook-empty>
+        暂时还没有留言，欢迎留下第一句话。
+      </p>
     </section>
   </div>
 </Shell>

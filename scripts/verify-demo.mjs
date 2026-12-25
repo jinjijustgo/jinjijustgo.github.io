@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5173';
-const OUT_DIR = path.resolve('shots/demo-v5');
+const OUT_DIR = path.resolve('shots/demo-v6');
 mkdirSync(OUT_DIR, { recursive: true });
 
 const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
@@ -111,7 +111,23 @@ try {
   await sleep(2600);
   await snap('02_home_bliss.png');
 
-  // 2. Home 6 monotonic consciousness descent stages
+  // 2. Smooth wheel inertia test
+  const wheelTest = await evalVal(`(async () => {
+    const sc = document.querySelector('[data-scroller]');
+    if (!sc) return null;
+    sc.scrollTo({ top: 0, behavior: 'instant' });
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const ev = new WheelEvent('wheel', { deltaY: 360, cancelable: true, bubbles: true });
+    sc.dispatchEvent(ev);
+    await new Promise(r => setTimeout(r, 80));
+    const mid = sc.scrollTop;
+    await new Promise(r => setTimeout(r, 320));
+    const end = sc.scrollTop;
+    return { prevented: ev.defaultPrevented, mid: Math.round(mid), end: Math.round(end) };
+  })()`);
+  console.log('SMOOTH_WHEEL:', JSON.stringify(wheelTest));
+
+  // 3. Home 6 monotonic consciousness descent stages
   const maxScroll = await evalVal(`(() => { const s = document.querySelector('[data-scroller]'); return s ? s.scrollHeight - s.clientHeight : 0; })()`);
   const stops = [
     ['03_home_counter_fading.png', 0.06],
@@ -129,7 +145,7 @@ try {
     await sleep(850);
     const info = await evalVal(`({
       ch: document.querySelector('[data-channel-label]')?.textContent,
-      bg: getComputedStyle(document.querySelector('[data-page-content]')).backgroundColor,
+      bg: getComputedStyle(document.querySelector('.homeCanvasWrap') || document.querySelector('[data-page-content]')).backgroundColor,
       counterOp: document.querySelector('[data-counter-fade]')?.style.opacity || getComputedStyle(document.querySelector('[data-counter-fade]')).opacity
     })`);
     console.log('STOP', frac, '=>', JSON.stringify(info));

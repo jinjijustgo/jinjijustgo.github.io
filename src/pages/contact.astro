@@ -18,12 +18,12 @@ import { SITE } from '../data/content';
   <div class="subpageWrap">
     <header class="subpageHeader">
       <div>
-        <p class="subpageIndex">08 // Direct Message</p>
+        <p class="subpageIndex">08 // Direct Contact</p>
         <h1 class="subpageTitle">Contact</h1>
         <p class="subpageTitleCn">联系方式</p>
       </div>
       <p class="subpageLead">
-        欢迎通过邮件联系我。
+        有影片交流、创作想法或日常问候，可以通过邮箱或 X 直接找到我。
       </p>
     </header>
 
@@ -31,35 +31,41 @@ import { SITE } from '../data/content';
       <aside aria-label="联系坐标">
         <dl class="coordList">
           <div class="coordRow">
-            <dt>Name</dt>
-            <dd>{SITE.fullTitle}</dd>
+            <dt>X / Twitter</dt>
+            <dd>
+              <a class="underlineLink" href={SITE.xUrl} target="_blank" rel="noopener noreferrer">
+                {SITE.xHandle} ↗
+              </a>
+            </dd>
           </div>
           <div class="coordRow">
             <dt>Email</dt>
             <dd>
-              {SITE.email ? <a href={`mailto:${SITE.email}`}>{SITE.email}</a> : '邮箱地址暂未配置'}
+              {SITE.email ? (
+                <a class="underlineLink" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              ) : (
+                <span style="opacity: 0.65;">待补充邮箱地址</span>
+              )}
             </dd>
+          </div>
+          <div class="coordRow">
+            <dt>Name</dt>
+            <dd>{SITE.fullTitle}</dd>
           </div>
           <div class="coordRow">
             <dt>Timezone</dt>
             <dd>{SITE.location}</dd>
           </div>
-          {SITE.socials.map((s) => (
-            <div class="coordRow">
-              <dt>{s.label}</dt>
-              <dd>{s.value}</dd>
-            </div>
-          ))}
         </dl>
       </aside>
 
       <div>
-        <h2 class="subpageIndex">DIRECT MESSAGE</h2>
-        {SITE.email ? (
-          <a class="signalUnderlineLink" href={`mailto:${SITE.email}`}>给我写信 →</a>
-        ) : (
-          <p>邮箱地址暂未配置。</p>
-        )}
+        <p class="subpageIndex" style="margin-bottom: 14px;">Say Hello</p>
+        <p style="font-size: 15px; line-height: 1.9; opacity: 0.86; max-width: 44ch;">
+          平时主要在 X 上碎碎念与分享拍片日常，也欢迎直接去
+          <a class="underlineLink" href="/guestbook/">留言板</a>
+          留下一句话。
+        </p>
       </div>
     </div>
   </div>

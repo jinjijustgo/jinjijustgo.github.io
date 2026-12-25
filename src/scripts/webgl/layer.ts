@@ -41,16 +41,46 @@ export class WebGLLayer {
   private elapsed = 0;
   private lastNow = 0;
   private disposed = false;
+  private cachedWidth = 0;
+  private cachedHeight = 0;
+  private cachedRect = new DOMRect(0, 0, 0, 0);
+  private resizeObs: ResizeObserver | null = null;
 
   constructor(canvas: HTMLCanvasElement, antialias = false) {
     this.canvas = canvas;
     this.antialias = antialias;
   }
 
+  private refreshBounds = () => {
+    const rect = this.canvas.getBoundingClientRect();
+    this.cachedWidth = rect.width;
+    this.cachedHeight = rect.height;
+    this.cachedRect = rect;
+  };
+
+  private handleResize = () => {
+    this.refreshBounds();
+    this.schedule();
+  };
+
+  private handleScroll = () => {
+    for (const e of this.effects) {
+      if (e.element !== this.canvas) {
+        this.schedule();
+        return;
+      }
+    }
+  };
+
   init() {
-    document.addEventListener('scroll', this.schedule, { capture: true, passive: true });
-    window.addEventListener('resize', this.schedule);
-    window.visualViewport?.addEventListener('resize', this.schedule);
+    this.refreshBounds();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObs = new ResizeObserver(this.handleResize);
+      this.resizeObs.observe(this.canvas);
+    }
+    document.addEventListener('scroll', this.handleScroll, { capture: true, passive: true });
+    window.addEventListener('resize', this.handleResize);
+    window.visualViewport?.addEventListener('resize', this.handleResize);
     this.canvas.addEventListener('webglcontextlost', this.handleContextLost);
     return this;
   }
@@ -107,8 +137,8 @@ export class WebGLLayer {
 
   private fitCanvas(renderer: THREE.WebGLRenderer) {
     const el = renderer.domElement;
-    const w = el.clientWidth;
-    const h = el.clientHeight;
+    const w = this.cachedWidth || el.clientWidth;
+    const h = this.cachedHeight || el.clientHeight;
     if (w <= 0 || h <= 0) return false;
     const dpr = safePixelRatio(w, h);
     const targetW = Math.floor(w * dpr);
@@ -129,14 +159,17 @@ export class WebGLLayer {
     this.lastNow = now;
     this.elapsed += dt;
 
+    if (this.cachedWidth <= 0 || this.cachedHeight <= 0) {
+      this.refreshBounds();
+    }
     if (!this.fitCanvas(renderer)) {
       if (this.hasAnimated()) this.schedule();
       return;
     }
 
-    const canvasRect = this.canvas.getBoundingClientRect();
-    const cw = canvasRect.width;
-    const ch = canvasRect.height;
+    const canvasRect = this.cachedRect;
+    const cw = this.cachedWidth;
+    const ch = this.cachedHeight;
 
     renderer.setRenderTarget(null);
     renderer.setClearColor(0x000000, 0);
@@ -186,9 +219,11 @@ export class WebGLLayer {
 
   dispose() {
     this.disposed = true;
-    document.removeEventListener('scroll', this.schedule, { capture: true });
-    window.removeEventListener('resize', this.schedule);
-    window.visualViewport?.removeEventListener('resize', this.schedule);
+    this.resizeObs?.disconnect();
+    this.resizeObs = null;
+    document.removeEventListener('scroll', this.handleScroll, { capture: true });
+    window.removeEventListener('resize', this.handleResize);
+    window.visualViewport?.removeEventListener('resize', this.handleResize);
     this.canvas.removeEventListener('webglcontextlost', this.handleContextLost);
     cancelAnimationFrame(this.rafId);
     this.rafId = 0;

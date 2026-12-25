@@ -4,8 +4,7 @@ import { WebGLLayer } from './webgl/layer';
 import {
   addStudioLights,
   buildChromeWaveSurface,
-  createChromeMaterial,
-  updateChromeWave,
+  createChromeWaveMaterial,
 } from './webgl/chrome-material';
 import { motionPreference } from './state';
 
@@ -179,7 +178,7 @@ export function mountWritingPage(): () => void {
   const canvas = document.querySelector<HTMLCanvasElement>('[data-writing-ascii-canvas]');
   if (canvas) {
     const layer = new WebGLLayer(canvas, false).init();
-    const chrome = createChromeMaterial(1.65, true);
+    const chrome = createChromeWaveMaterial(1.65, true);
     const scene = new THREE.Scene();
     addStudioLights(scene);
     const wave = buildChromeWaveSurface(chrome.material);
@@ -243,14 +242,14 @@ export function mountWritingPage(): () => void {
       get animated() {
         return !motionPreference.isReduced();
       },
-      update(rect, elapsed) {
+        update(rect, elapsed) {
         if (!motionPreference.isReduced()) {
           simTime += elapsed - lastElapsed;
         }
         lastElapsed = elapsed;
         camera.aspect = Math.max(0.1, rect.width / Math.max(1, rect.height));
         camera.updateProjectionMatrix();
-        updateChromeWave(wave, simTime);
+        chrome.setTime(simTime);
       },
       render(renderer, rect) {
         const dpr = renderer.getPixelRatio();
